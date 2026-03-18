@@ -1,0 +1,112 @@
+mod context;
+
+use leptos::prelude::*;
+use crate::primitives::id::generate_id;
+use crate::primitives::keyboard::Key;
+use crate::primitives::open_closed::OpenClosedState;
+use context::PopoverContext;
+
+#[component]
+pub fn Popover(
+    children: Children,
+) -> impl IntoView {
+    let state = RwSignal::new(OpenClosedState::Closed);
+    let button_id = StoredValue::new(generate_id("popover-button"));
+    let panel_id = StoredValue::new(generate_id("popover-panel"));
+    let button_ref = NodeRef::<leptos::html::Button>::new();
+    let panel_ref = NodeRef::<leptos::html::Div>::new();
+
+    let ctx = PopoverContext {
+        state,
+        button_id,
+        panel_id,
+        button_ref,
+        panel_ref,
+    };
+    provide_context(ctx);
+
+    view! {
+        <div
+            attr:data-open=move || state.get().is_open().then_some("")
+            attr:data-closed=move || state.get().is_closed().then_some("")
+        >
+            {children()}
+        </div>
+    }
+}
+
+#[component]
+pub fn PopoverButton(
+    children: Children,
+) -> impl IntoView {
+    let ctx = expect_context::<PopoverContext>();
+
+    let toggle = move |_: web_sys::MouseEvent| {
+        ctx.state.update(|s| *s = s.toggle());
+    };
+
+    let handle_keydown = move |ev: web_sys::KeyboardEvent| {
+        if let Some(Key::Escape) = Key::from_event(&ev)
+            && ctx.state.get().is_open()
+        {
+            ev.prevent_default();
+            ctx.state.set(OpenClosedState::Closed);
+        }
+    };
+
+    let button_id = ctx.button_id.get_value();
+    let panel_id = ctx.panel_id.get_value();
+
+    view! {
+        <button
+            id=button_id
+            node_ref=ctx.button_ref
+            type="button"
+            aria-expanded=move || ctx.state.get().is_open().to_string()
+            aria-controls=panel_id
+            on:click=toggle
+            on:keydown=handle_keydown
+            attr:data-open=move || ctx.state.get().is_open().then_some("")
+            attr:data-closed=move || ctx.state.get().is_closed().then_some("")
+        >
+            {children()}
+        </button>
+    }
+}
+
+#[component]
+pub fn PopoverPanel(
+    children: ChildrenFn,
+) -> impl IntoView {
+    let ctx = expect_context::<PopoverContext>();
+
+    let handle_keydown = move |ev: web_sys::KeyboardEvent| {
+        if let Some(Key::Escape) = Key::from_event(&ev) {
+            ev.prevent_default();
+            ctx.state.set(OpenClosedState::Closed);
+            if let Some(btn) = ctx.button_ref.get() {
+                let _ = btn.focus();
+            }
+        }
+    };
+
+    let panel_id = ctx.panel_id.get_value();
+
+    move || {
+        if ctx.state.get().is_open() {
+            Some(view! {
+                <div
+                    id=panel_id.clone()
+                    node_ref=ctx.panel_ref
+                    tabindex="-1"
+                    on:keydown=handle_keydown
+                    attr:data-open=""
+                >
+                    {children()}
+                </div>
+            })
+        } else {
+            None
+        }
+    }
+}

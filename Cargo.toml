@@ -1,0 +1,72 @@
+[package]
+name = "leptos_headless"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = ["full"]
+full = [
+    "button",
+    "checkbox",
+    "combobox",
+    "description",
+    "dialog",
+    "disclosure",
+    "field",
+    "label",
+    "listbox",
+    "menu",
+    "popover",
+    "radio_group",
+    "select",
+    "switch",
+    "tabs",
+    "transition",
+]
+button = []
+checkbox = ["label", "description"]
+combobox = ["listbox"]
+description = []
+dialog = ["label", "description"]
+disclosure = []
+field = ["label", "description"]
+label = []
+listbox = ["label"]
+menu = []
+popover = []
+radio_group = ["label", "description"]
+select = []
+switch = ["label", "description"]
+tabs = []
+transition = []
+
+[dependencies]
+leptos = "0.8"
+web-sys = { version = "0.3", features = [
+    "AddEventListenerOptions",
+    "CssStyleDeclaration",
+    "Document",
+    "DomRect",
+    "DomTokenList",
+    "Element",
+    "Event",
+    "EventTarget",
+    "FocusEvent",
+    "FocusOptions",
+    "HtmlBodyElement",
+    "HtmlButtonElement",
+    "HtmlCollection",
+    "HtmlDialogElement",
+    "HtmlDivElement",
+    "HtmlElement",
+    "HtmlInputElement",
+    "KeyboardEvent",
+    "MouseEvent",
+    "Node",
+    "NodeList",
+    "ResizeObserver",
+    "ResizeObserverEntry",
+    "Window",
+] }
+wasm-bindgen = "0.2"
+bitflags = "2"

@@ -1,0 +1,222 @@
+mod context;
+
+use leptos::prelude::*;
+use crate::primitives::id::generate_id;
+use crate::primitives::keyboard::Key;
+use crate::primitives::open_closed::OpenClosedState;
+use crate::components::label::LabelContext;
+use context::ComboboxContext;
+
+#[component]
+pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
+    #[prop(optional, into)] value: Option<Signal<Option<T>>>,
+    #[prop(optional)] default_value: Option<T>,
+    #[prop(optional)] on_change: Option<Callback<Option<T>>>,
+    #[prop(optional)] disabled: bool,
+    children: Children,
+) -> impl IntoView {
+    let state = RwSignal::new(OpenClosedState::Closed);
+    let input_id = StoredValue::new(generate_id("combobox-input"));
+    let button_id = StoredValue::new(generate_id("combobox-button"));
+    let options_id = StoredValue::new(generate_id("combobox-options"));
+    let input_ref = NodeRef::<leptos::html::Input>::new();
+    let options_ref = NodeRef::<leptos::html::Div>::new();
+    let active_option_idx = RwSignal::new(Option::<usize>::None);
+    let query = RwSignal::new(String::new());
+
+    let label_ctx = LabelContext::new();
+    provide_context(label_ctx.clone());
+
+    let selected: RwSignal<Option<T>> = RwSignal::new(default_value);
+
+    if let Some(value_signal) = value {
+        Effect::new(move |_| {
+            selected.set(value_signal.get());
+        });
+    }
+
+    let ctx = ComboboxContext {
+        state,
+        input_id,
+        button_id,
+        options_id,
+        input_ref,
+        options_ref,
+        active_option_idx,
+        query,
+        disabled,
+    };
+    provide_context(ctx);
+
+    let _ = (selected, on_change);
+
+    view! {
+        <div
+            attr:data-open=move || state.get().is_open().then_some("")
+            attr:data-closed=move || state.get().is_closed().then_some("")
+            attr:data-disabled=disabled.then_some("")
+        >
+            {children()}
+        </div>
+    }
+}
+
+#[component]
+pub fn ComboboxInput(
+    #[prop(optional)] display_value: Option<Callback<(), String>>,
+    children: Option<Children>,
+) -> impl IntoView {
+    let ctx = expect_context::<ComboboxContext>();
+
+    let handle_input = move |ev: web_sys::Event| {
+        use wasm_bindgen::JsCast;
+        if let Some(input) = ev.target().and_then(|t| t.dyn_into::<web_sys::HtmlInputElement>().ok()) {
+            ctx.query.set(input.value());
+        }
+        ctx.state.set(OpenClosedState::Open);
+    };
+
+    let handle_keydown = move |ev: web_sys::KeyboardEvent| {
+        if ctx.disabled {
+            return;
+        }
+        match Key::from_event(&ev) {
+            Some(Key::Escape) => {
+                if ctx.state.get().is_open() {
+                    ev.prevent_default();
+                    ctx.state.set(OpenClosedState::Closed);
+                }
+            }
+            Some(Key::ArrowDown) => {
+                ev.prevent_default();
+                ctx.state.set(OpenClosedState::Open);
+                ctx.active_option_idx.update(|idx| {
+                    *idx = Some(idx.map_or(0, |i| i + 1));
+                });
+            }
+            Some(Key::ArrowUp) => {
+                ev.prevent_default();
+                ctx.state.set(OpenClosedState::Open);
+                ctx.active_option_idx.update(|idx| {
+                    *idx = idx.and_then(|i| i.checked_sub(1)).or(Some(0));
+                });
+            }
+            Some(Key::Home) => {
+                ev.prevent_default();
+                ctx.active_option_idx.set(Some(0));
+            }
+            Some(Key::Enter) => {
+                ev.prevent_default();
+                if ctx.state.get().is_open() {
+                    // Select active option - consumers handle via context
+                    ctx.state.set(OpenClosedState::Closed);
+                }
+            }
+            _ => {}
+        }
+    };
+
+    let input_id = ctx.input_id.get_value();
+    let options_id = ctx.options_id.get_value();
+    let labelledby = expect_context::<LabelContext>().labelledby();
+    let _ = display_value;
+
+    view! {
+        <input
+            id=input_id
+            node_ref=ctx.input_ref
+            type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded=move || ctx.state.get().is_open().to_string()
+            aria-controls=options_id
+            aria-labelledby=move || labelledby.get()
+            disabled=ctx.disabled
+            on:input=handle_input
+            on:keydown=handle_keydown
+            attr:data-open=move || ctx.state.get().is_open().then_some("")
+            attr:data-closed=move || ctx.state.get().is_closed().then_some("")
+            attr:data-disabled=ctx.disabled.then_some("")
+        />
+        {children.map(|c| c())}
+    }
+}
+
+#[component]
+pub fn ComboboxButton(
+    children: Children,
+) -> impl IntoView {
+    let ctx = expect_context::<ComboboxContext>();
+
+    let toggle = move |_: web_sys::MouseEvent| {
+        if !ctx.disabled {
+            ctx.state.update(|s| *s = s.toggle());
+        }
+    };
+
+    let button_id = ctx.button_id.get_value();
+
+    view! {
+        <button
+            id=button_id
+            type="button"
+            tabindex="-1"
+            aria-haspopup="listbox"
+            aria-expanded=move || ctx.state.get().is_open().to_string()
+            disabled=ctx.disabled
+            on:click=toggle
+            attr:data-open=move || ctx.state.get().is_open().then_some("")
+            attr:data-closed=move || ctx.state.get().is_closed().then_some("")
+        >
+            {children()}
+        </button>
+    }
+}
+
+#[component]
+pub fn ComboboxOptions(
+    children: ChildrenFn,
+) -> impl IntoView {
+    let ctx = expect_context::<ComboboxContext>();
+    let options_id = ctx.options_id.get_value();
+    let input_id = ctx.input_id.get_value();
+
+    move || {
+        if ctx.state.get().is_open() {
+            let options_id = options_id.clone();
+            let input_id = input_id.clone();
+            Some(view! {
+                <div
+                    id=options_id
+                    node_ref=ctx.options_ref
+                    role="listbox"
+                    aria-labelledby=input_id
+                    attr:data-open=""
+                >
+                    {children()}
+                </div>
+            })
+        } else {
+            None
+        }
+    }
+}
+
+#[component]
+pub fn ComboboxOption(
+    #[prop(optional)] disabled: bool,
+    children: Children,
+) -> impl IntoView {
+    let id = generate_id("combobox-option");
+
+    view! {
+        <div
+            id=id
+            role="option"
+            aria-disabled=disabled.to_string()
+            attr:data-disabled=disabled.then_some("")
+        >
+            {children()}
+        </div>
+    }
+}

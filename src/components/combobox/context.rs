@@ -1,0 +1,15 @@
+use leptos::prelude::*;
+use crate::primitives::open_closed::OpenClosedState;
+
+#[derive(Clone, Copy)]
+pub(crate) struct ComboboxContext {
+    pub state: RwSignal<OpenClosedState>,
+    pub input_id: StoredValue<String>,
+    pub button_id: StoredValue<String>,
+    pub options_id: StoredValue<String>,
+    pub input_ref: NodeRef<leptos::html::Input>,
+    pub options_ref: NodeRef<leptos::html::Div>,
+    pub active_option_idx: RwSignal<Option<usize>>,
+    pub query: RwSignal<String>,
+    pub disabled: bool,
+}
