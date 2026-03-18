@@ -1,9 +1,9 @@
 mod context;
 
 use leptos::prelude::*;
+use crate::primitives::controllable::Controllable;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
-use crate::primitives::open_closed::OpenClosedState;
 use context::DisclosureContext;
 
 #[component]
@@ -13,19 +13,7 @@ pub fn Disclosure(
     #[prop(optional)] on_change: Option<Callback<bool>>,
     children: Children,
 ) -> impl IntoView {
-    let initial_state = if default_open {
-        OpenClosedState::Open
-    } else {
-        OpenClosedState::Closed
-    };
-
-    let state = RwSignal::new(initial_state);
-
-    if let Some(open_signal) = open {
-        Effect::new(move |_| {
-            state.set(OpenClosedState::from(open_signal.get()));
-        });
-    }
+    let state = Controllable::new(open, default_open, on_change);
 
     let button_id = StoredValue::new(generate_id("disclosure-button"));
     let panel_id = StoredValue::new(generate_id("disclosure-panel"));
@@ -42,16 +30,10 @@ pub fn Disclosure(
 
     provide_context(ctx);
 
-    if let Some(on_change) = on_change {
-        Effect::new(move |_| {
-            on_change.run(state.get().is_open());
-        });
-    }
-
     view! {
         <div
-            attr:data-open=move || state.get().is_open().then_some("")
-            attr:data-closed=move || state.get().is_closed().then_some("")
+            attr:data-open=move || state.get().then_some("")
+            attr:data-closed=move || (!state.get()).then_some("")
         >
             {children()}
         </div>
@@ -65,13 +47,13 @@ pub fn DisclosureButton(
     let ctx = expect_context::<DisclosureContext>();
 
     let toggle = move |_: web_sys::MouseEvent| {
-        ctx.state.update(|s| *s = s.toggle());
+        ctx.state.set(!ctx.state.get());
     };
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
         if let Some(Key::Enter | Key::Space) = Key::from_event(&ev) {
             ev.prevent_default();
-            ctx.state.update(|s| *s = s.toggle());
+            ctx.state.set(!ctx.state.get());
         }
     };
 
@@ -83,12 +65,12 @@ pub fn DisclosureButton(
             id=button_id
             node_ref=ctx.button_ref
             type="button"
-            aria-expanded=move || ctx.state.get().is_open().to_string()
+            aria-expanded=move || ctx.state.get().to_string()
             aria-controls=panel_id
             on:click=toggle
             on:keydown=handle_keydown
-            attr:data-open=move || ctx.state.get().is_open().then_some("")
-            attr:data-closed=move || ctx.state.get().is_closed().then_some("")
+            attr:data-open=move || ctx.state.get().then_some("")
+            attr:data-closed=move || (!ctx.state.get()).then_some("")
         >
             {children()}
         </button>
@@ -105,7 +87,7 @@ pub fn DisclosurePanel(
     let button_id = ctx.button_id.get_value();
 
     move || {
-        if ctx.state.get().is_open() {
+        if ctx.state.get() {
             Some(view! {
                 <div
                     id=panel_id.clone()

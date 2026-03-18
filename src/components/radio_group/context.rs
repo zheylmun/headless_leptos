@@ -1,8 +1,15 @@
 use leptos::prelude::*;
+use crate::primitives::controllable::Controllable;
 
 #[derive(Clone, Copy)]
 pub(crate) struct RadioGroupContext {
     pub option_count: RwSignal<usize>,
     pub active_idx: RwSignal<usize>,
     pub disabled: bool,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct RadioGroupSelectionContext<T: Send + Sync + 'static> {
+    pub selection: Controllable<Option<T>>,
+    pub registered_values: RwSignal<Vec<T>>,
 }

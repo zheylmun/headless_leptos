@@ -1,11 +1,20 @@
 use leptos::prelude::*;
 
-#[derive(Clone, Copy)]
 pub struct Controllable<T: Send + Sync + 'static> {
     read: Signal<T>,
     write: Option<WriteSignal<T>>,
     on_change: Option<Callback<T>>,
 }
+
+// Manual Clone/Copy impls to avoid requiring T: Copy.
+// All fields (Signal, WriteSignal, Callback) are Copy regardless of T.
+impl<T: Send + Sync + 'static> Clone for Controllable<T> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<T: Send + Sync + 'static> Copy for Controllable<T> {}
 
 impl<T: Clone + PartialEq + Send + Sync + 'static> Controllable<T> {
     pub fn new(
@@ -32,6 +41,10 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> Controllable<T> {
 
     pub fn get(&self) -> T {
         self.read.get()
+    }
+
+    pub fn with<R>(&self, f: impl Fn(&T) -> R) -> R {
+        self.read.with(f)
     }
 
     pub fn set(&self, value: T) {

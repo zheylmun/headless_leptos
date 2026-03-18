@@ -1,11 +1,12 @@
 mod context;
 
 use leptos::prelude::*;
+use crate::primitives::controllable::Controllable;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use crate::primitives::open_closed::OpenClosedState;
 use crate::components::label::LabelContext;
-use context::ListboxContext;
+use context::{ListboxContext, ListboxSelectionContext};
 
 #[component]
 pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
@@ -21,19 +22,27 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
     let button_ref = NodeRef::<leptos::html::Button>::new();
     let options_ref = NodeRef::<leptos::html::Div>::new();
     let active_option_idx = RwSignal::new(Option::<usize>::None);
-    let search_query = RwSignal::new(String::new());
+    let option_count = RwSignal::new(0usize);
 
     let label_ctx = LabelContext::new();
     provide_context(label_ctx.clone());
 
-    // Store selected value as a type-erased signal
-    let selected: RwSignal<Option<T>> = RwSignal::new(default_value);
+    let selection = Controllable::new(value, default_value, on_change);
+    let registered_values: RwSignal<Vec<T>> = RwSignal::new(Vec::new());
 
-    if let Some(value_signal) = value {
-        Effect::new(move |_| {
-            selected.set(value_signal.get());
-        });
-    }
+    let on_confirm = Callback::new(move |_: ()| {
+        if let Some(idx) = active_option_idx.get() {
+            registered_values.with(|vals| {
+                if let Some(val) = vals.get(idx) {
+                    selection.set(Some(val.clone()));
+                }
+            });
+            state.set(OpenClosedState::Closed);
+            if let Some(btn) = button_ref.get() {
+                let _ = btn.focus();
+            }
+        }
+    });
 
     let ctx = ListboxContext {
         state,
@@ -42,11 +51,17 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
         button_ref,
         options_ref,
         active_option_idx,
+        option_count,
         disabled,
+        on_confirm,
     };
     provide_context(ctx);
 
-    let _ = (selected, on_change, search_query);
+    let sel_ctx = ListboxSelectionContext {
+        selection,
+        registered_values,
+    };
+    provide_context(sel_ctx);
 
     view! {
         <div
@@ -84,6 +99,10 @@ pub fn ListboxButton(
             Some(Key::ArrowUp) => {
                 ev.prevent_default();
                 ctx.state.set(OpenClosedState::Open);
+                let count = ctx.option_count.get();
+                if count > 0 {
+                    ctx.active_option_idx.set(Some(count - 1));
+                }
             }
             _ => {}
         }
@@ -121,25 +140,36 @@ pub fn ListboxOptions(
     let ctx = expect_context::<ListboxContext>();
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
+        let count = ctx.option_count.get();
         match Key::from_event(&ev) {
             Some(Key::Escape) => {
                 ev.prevent_default();
                 ctx.state.set(OpenClosedState::Closed);
-                // Focus the button
                 if let Some(btn) = ctx.button_ref.get() {
                     let _ = btn.focus();
                 }
             }
+            Some(Key::Enter | Key::Space) => {
+                ev.prevent_default();
+                ctx.on_confirm.run(());
+            }
             Some(Key::ArrowDown) => {
                 ev.prevent_default();
                 ctx.active_option_idx.update(|idx| {
-                    *idx = Some(idx.map_or(0, |i| i + 1));
+                    *idx = Some(match *idx {
+                        Some(i) if count > 0 => (i + 1) % count,
+                        _ => 0,
+                    });
                 });
             }
             Some(Key::ArrowUp) => {
                 ev.prevent_default();
                 ctx.active_option_idx.update(|idx| {
-                    *idx = idx.and_then(|i| i.checked_sub(1)).or(Some(0));
+                    *idx = Some(match *idx {
+                        Some(i) if i > 0 => i - 1,
+                        _ if count > 0 => count - 1,
+                        _ => 0,
+                    });
                 });
             }
             Some(Key::Home) => {
@@ -148,7 +178,9 @@ pub fn ListboxOptions(
             }
             Some(Key::End) => {
                 ev.prevent_default();
-                // Set to last - consumers need to cap this
+                if count > 0 {
+                    ctx.active_option_idx.set(Some(count - 1));
+                }
             }
             _ => {}
         }
@@ -179,18 +211,52 @@ pub fn ListboxOptions(
 }
 
 #[component]
-pub fn ListboxOption(
+pub fn ListboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
+    value: T,
     #[prop(optional)] disabled: bool,
     children: Children,
 ) -> impl IntoView {
+    let ctx = expect_context::<ListboxContext>();
+    let sel_ctx = expect_context::<ListboxSelectionContext<T>>();
     let id = generate_id("listbox-option");
+
+    let my_index = {
+        let value_clone = value.clone();
+        let idx = sel_ctx.registered_values.try_update(|vals| {
+            let idx = vals.len();
+            vals.push(value_clone);
+            idx
+        }).unwrap_or(0);
+        ctx.option_count.update(|c| *c += 1);
+        idx
+    };
+
+    let value_a = value.clone();
+    let value_b = value.clone();
+    let value_for_click = value.clone();
+
+    let is_active = move || ctx.active_option_idx.get() == Some(my_index);
+
+    let handle_click = move |_: web_sys::MouseEvent| {
+        if !disabled {
+            sel_ctx.selection.set(Some(value_for_click.clone()));
+            ctx.state.set(OpenClosedState::Closed);
+            if let Some(btn) = ctx.button_ref.get() {
+                let _ = btn.focus();
+            }
+        }
+    };
 
     view! {
         <div
             id=id
             role="option"
+            aria-selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_a)).to_string()
             aria-disabled=disabled.to_string()
+            attr:data-selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b)).then_some("")
+            attr:data-active=move || is_active().then_some("")
             attr:data-disabled=disabled.then_some("")
+            on:click=handle_click
         >
             {children()}
         </div>

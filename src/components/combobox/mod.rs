@@ -1,11 +1,12 @@
 mod context;
 
 use leptos::prelude::*;
+use crate::primitives::controllable::Controllable;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use crate::primitives::open_closed::OpenClosedState;
 use crate::components::label::LabelContext;
-use context::ComboboxContext;
+use context::{ComboboxContext, ComboboxSelectionContext};
 
 #[component]
 pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
@@ -22,18 +23,25 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
     let input_ref = NodeRef::<leptos::html::Input>::new();
     let options_ref = NodeRef::<leptos::html::Div>::new();
     let active_option_idx = RwSignal::new(Option::<usize>::None);
+    let option_count = RwSignal::new(0usize);
     let query = RwSignal::new(String::new());
 
     let label_ctx = LabelContext::new();
     provide_context(label_ctx.clone());
 
-    let selected: RwSignal<Option<T>> = RwSignal::new(default_value);
+    let selection = Controllable::new(value, default_value, on_change);
+    let registered_values: RwSignal<Vec<T>> = RwSignal::new(Vec::new());
 
-    if let Some(value_signal) = value {
-        Effect::new(move |_| {
-            selected.set(value_signal.get());
-        });
-    }
+    let on_confirm = Callback::new(move |_: ()| {
+        if let Some(idx) = active_option_idx.get() {
+            registered_values.with(|vals| {
+                if let Some(val) = vals.get(idx) {
+                    selection.set(Some(val.clone()));
+                }
+            });
+            state.set(OpenClosedState::Closed);
+        }
+    });
 
     let ctx = ComboboxContext {
         state,
@@ -43,12 +51,18 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
         input_ref,
         options_ref,
         active_option_idx,
+        option_count,
         query,
         disabled,
+        on_confirm,
     };
     provide_context(ctx);
 
-    let _ = (selected, on_change);
+    let sel_ctx = ComboboxSelectionContext {
+        selection,
+        registered_values,
+    };
+    provide_context(sel_ctx);
 
     view! {
         <div
@@ -80,6 +94,7 @@ pub fn ComboboxInput(
         if ctx.disabled {
             return;
         }
+        let count = ctx.option_count.get();
         match Key::from_event(&ev) {
             Some(Key::Escape) => {
                 if ctx.state.get().is_open() {
@@ -87,30 +102,36 @@ pub fn ComboboxInput(
                     ctx.state.set(OpenClosedState::Closed);
                 }
             }
+            Some(Key::Enter) => {
+                ev.prevent_default();
+                if ctx.state.get().is_open() {
+                    ctx.on_confirm.run(());
+                }
+            }
             Some(Key::ArrowDown) => {
                 ev.prevent_default();
                 ctx.state.set(OpenClosedState::Open);
                 ctx.active_option_idx.update(|idx| {
-                    *idx = Some(idx.map_or(0, |i| i + 1));
+                    *idx = Some(match *idx {
+                        Some(i) if count > 0 => (i + 1) % count,
+                        _ => 0,
+                    });
                 });
             }
             Some(Key::ArrowUp) => {
                 ev.prevent_default();
                 ctx.state.set(OpenClosedState::Open);
                 ctx.active_option_idx.update(|idx| {
-                    *idx = idx.and_then(|i| i.checked_sub(1)).or(Some(0));
+                    *idx = Some(match *idx {
+                        Some(i) if i > 0 => i - 1,
+                        _ if count > 0 => count - 1,
+                        _ => 0,
+                    });
                 });
             }
             Some(Key::Home) => {
                 ev.prevent_default();
                 ctx.active_option_idx.set(Some(0));
-            }
-            Some(Key::Enter) => {
-                ev.prevent_default();
-                if ctx.state.get().is_open() {
-                    // Select active option - consumers handle via context
-                    ctx.state.set(OpenClosedState::Closed);
-                }
             }
             _ => {}
         }
@@ -203,18 +224,49 @@ pub fn ComboboxOptions(
 }
 
 #[component]
-pub fn ComboboxOption(
+pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
+    value: T,
     #[prop(optional)] disabled: bool,
     children: Children,
 ) -> impl IntoView {
+    let ctx = expect_context::<ComboboxContext>();
+    let sel_ctx = expect_context::<ComboboxSelectionContext<T>>();
     let id = generate_id("combobox-option");
+
+    let my_index = {
+        let value_clone = value.clone();
+        let idx = sel_ctx.registered_values.try_update(|vals| {
+            let idx = vals.len();
+            vals.push(value_clone);
+            idx
+        }).unwrap_or(0);
+        ctx.option_count.update(|c| *c += 1);
+        idx
+    };
+
+    let value_a = value.clone();
+    let value_b = value.clone();
+    let value_for_click = value.clone();
+
+    let is_active = move || ctx.active_option_idx.get() == Some(my_index);
+
+    let handle_click = move |_: web_sys::MouseEvent| {
+        if !disabled {
+            sel_ctx.selection.set(Some(value_for_click.clone()));
+            ctx.state.set(OpenClosedState::Closed);
+        }
+    };
 
     view! {
         <div
             id=id
             role="option"
+            aria-selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_a)).to_string()
             aria-disabled=disabled.to_string()
+            attr:data-selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b)).then_some("")
+            attr:data-active=move || is_active().then_some("")
             attr:data-disabled=disabled.then_some("")
+            on:click=handle_click
         >
             {children()}
         </div>

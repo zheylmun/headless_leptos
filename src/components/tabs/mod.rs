@@ -1,6 +1,7 @@
 mod context;
 
 use leptos::prelude::*;
+use crate::primitives::controllable::Controllable;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use context::TabsContext;
@@ -12,20 +13,13 @@ pub fn Tabs(
     #[prop(optional)] on_change: Option<Callback<usize>>,
     children: Children,
 ) -> impl IntoView {
-    let active_index = RwSignal::new(default_index);
-
-    if let Some(controlled) = selected_index {
-        Effect::new(move |_| {
-            active_index.set(controlled.get());
-        });
-    }
+    let active_index = Controllable::new(selected_index, default_index, on_change);
 
     let tab_ids = RwSignal::new(Vec::<String>::new());
     let panel_ids = RwSignal::new(Vec::<String>::new());
 
     let ctx = TabsContext {
         active_index,
-        on_change,
         tab_ids,
         panel_ids,
     };
@@ -75,9 +69,6 @@ pub fn Tab(
     let activate = move || {
         if !disabled {
             ctx.active_index.set(my_index);
-            if let Some(on_change) = ctx.on_change {
-                on_change.run(my_index);
-            }
         }
     };
 
@@ -86,45 +77,28 @@ pub fn Tab(
     };
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
+        let count = ctx.tab_ids.with(|ids| ids.len());
+        if count == 0 {
+            return;
+        }
         match Key::from_event(&ev) {
             Some(Key::ArrowRight) => {
                 ev.prevent_default();
-                let next = ctx.active_index.get() + 1;
-                let count = ctx.tab_ids.get().len();
-                if count > 0 {
-                    ctx.active_index.set(next % count);
-                    if let Some(on_change) = ctx.on_change {
-                        on_change.run(next % count);
-                    }
-                }
+                let next = (ctx.active_index.get() + 1) % count;
+                ctx.active_index.set(next);
             }
             Some(Key::ArrowLeft) => {
                 ev.prevent_default();
-                let count = ctx.tab_ids.get().len();
-                if count > 0 {
-                    let prev = ctx.active_index.get().checked_sub(1).unwrap_or(count - 1);
-                    ctx.active_index.set(prev);
-                    if let Some(on_change) = ctx.on_change {
-                        on_change.run(prev);
-                    }
-                }
+                let prev = ctx.active_index.get().checked_sub(1).unwrap_or(count - 1);
+                ctx.active_index.set(prev);
             }
             Some(Key::Home) => {
                 ev.prevent_default();
                 ctx.active_index.set(0);
-                if let Some(on_change) = ctx.on_change {
-                    on_change.run(0);
-                }
             }
             Some(Key::End) => {
                 ev.prevent_default();
-                let count = ctx.tab_ids.get().len();
-                if count > 0 {
-                    ctx.active_index.set(count - 1);
-                    if let Some(on_change) = ctx.on_change {
-                        on_change.run(count - 1);
-                    }
-                }
+                ctx.active_index.set(count - 1);
             }
             _ => {}
         }
