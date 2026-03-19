@@ -9,10 +9,10 @@ view! {
     <Menu>
         <MenuButton>"Actions"</MenuButton>
         <MenuItems>
-            <MenuItem on:click=move |_| last_action.set("Edit".into())>
+            <MenuItem on_select=Callback::new(move |_| last_action.set("Edit".into()))>
                 "Edit"
             </MenuItem>
-            <MenuItem on:click=move |_| last_action.set("Duplicate".into())>
+            <MenuItem on_select=Callback::new(move |_| last_action.set("Duplicate".into()))>
                 "Duplicate"
             </MenuItem>
             <MenuItem disabled=true>"Delete"</MenuItem>
@@ -36,13 +36,13 @@ pub fn MenuDemo() -> impl IntoView {
                             "Actions ▾"
                         </MenuButton>
                         <MenuItems>
-                            <MenuItem on:click=move |_| last_action.set("Edit".into())>
+                            <MenuItem on_select=Callback::new(move |_| last_action.set("Edit".into()))>
                                 "Edit"
                             </MenuItem>
-                            <MenuItem on:click=move |_| last_action.set("Duplicate".into())>
+                            <MenuItem on_select=Callback::new(move |_| last_action.set("Duplicate".into()))>
                                 "Duplicate"
                             </MenuItem>
-                            <MenuItem on:click=move |_| last_action.set("Archive".into())>
+                            <MenuItem on_select=Callback::new(move |_| last_action.set("Archive".into()))>
                                 "Archive"
                             </MenuItem>
                             <MenuItem disabled=true>
