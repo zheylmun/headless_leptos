@@ -1,3 +1,8 @@
+#![warn(clippy::pedantic)]
+// Leptos #[component] functions are called by generated code, so these lints
+// produce false positives on every component signature.
+#![allow(clippy::must_use_candidate, clippy::needless_pass_by_value)]
+
 pub mod primitives;
 pub mod components;
 

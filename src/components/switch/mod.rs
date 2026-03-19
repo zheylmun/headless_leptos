@@ -40,16 +40,11 @@ pub fn Switch(
     };
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
-        match Key::from_event(&ev) {
-            Some(Key::Space) => {
-                ev.prevent_default();
-                toggle();
-            }
-            Some(Key::Enter) => {
-                // Allow default form submission behavior
-            }
-            _ => {}
+        if let Some(Key::Space) = Key::from_event(&ev) {
+            ev.prevent_default();
+            toggle();
         }
+        // Enter intentionally unhandled — allows default form submission
     };
 
     let labelledby = label_ctx.labelledby();

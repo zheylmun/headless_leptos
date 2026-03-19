@@ -78,7 +78,7 @@ pub fn Tab(
     };
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
-        let count = ctx.tab_ids.with(|ids| ids.len());
+        let count = ctx.tab_ids.with(Vec::len);
         if count == 0 {
             return;
         }

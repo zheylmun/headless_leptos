@@ -5,6 +5,9 @@ pub struct ElementSize {
     pub height: f64,
 }
 
+/// # Panics
+///
+/// Panics if `ResizeObserver` is not available in the browser.
 pub fn observe_element_size(
     element: &web_sys::Element,
     callback: impl Fn(ElementSize) + 'static,

@@ -28,7 +28,7 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
     let desc_ctx = DescriptionContext::new();
     provide_context(desc_ctx.clone());
 
-    let on_confirm = Callback::new(move |_: ()| {
+    let on_confirm = Callback::new(move |(): ()| {
         let idx = active_idx.get();
         registered_values.with(|vals| {
             if let Some(val) = vals.get(idx) {

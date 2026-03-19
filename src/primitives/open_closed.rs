@@ -15,6 +15,7 @@ impl OpenClosedState {
         self == Self::Closed
     }
 
+    #[must_use]
     pub fn toggle(self) -> Self {
         match self {
             Self::Open => Self::Closed,

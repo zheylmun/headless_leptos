@@ -22,19 +22,18 @@ impl<T: Clone + PartialEq + Send + Sync + 'static> Controllable<T> {
         default_value: T,
         on_change: Option<Callback<T>>,
     ) -> Self {
-        match controlled {
-            Some(sig) => Self {
+        if let Some(sig) = controlled {
+            Self {
                 read: sig,
                 write: None,
                 on_change,
-            },
-            None => {
-                let (read, write) = signal(default_value);
-                Self {
-                    read: read.into(),
-                    write: Some(write),
-                    on_change,
-                }
+            }
+        } else {
+            let (read, write) = signal(default_value);
+            Self {
+                read: read.into(),
+                write: Some(write),
+                on_change,
             }
         }
     }

@@ -31,7 +31,7 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
     let selection = Controllable::new(value, default_value, on_change);
     let registered_values: RwSignal<Vec<T>> = RwSignal::new(Vec::new());
 
-    let on_confirm = Callback::new(move |_: ()| {
+    let on_confirm = Callback::new(move |(): ()| {
         if let Some(idx) = active_option_idx.get() {
             registered_values.with(|vals| {
                 if let Some(val) = vals.get(idx) {
