@@ -16,7 +16,6 @@ pub fn Menu(
     let button_ref = NodeRef::<leptos::html::Button>::new();
     let items_ref = NodeRef::<leptos::html::Div>::new();
     let active_item_idx = RwSignal::new(Option::<usize>::None);
-    let search_query = RwSignal::new(String::new());
 
     let ctx = MenuContext {
         state,
@@ -25,7 +24,6 @@ pub fn Menu(
         button_ref,
         items_ref,
         active_item_idx,
-        search_query,
     };
     provide_context(ctx);
 

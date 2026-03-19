@@ -11,8 +11,6 @@ pub fn Switch(
     #[prop(optional)] default_checked: bool,
     #[prop(optional)] on_change: Option<Callback<bool>>,
     #[prop(optional)] disabled: bool,
-    #[prop(optional)] _name: Option<String>,
-    #[prop(optional)] _value: Option<String>,
     children: Option<Children>,
 ) -> impl IntoView {
     let controllable = Controllable::new(checked, default_checked, on_change);

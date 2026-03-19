@@ -77,7 +77,6 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
 
 #[component]
 pub fn ComboboxInput(
-    #[prop(optional)] display_value: Option<Callback<(), String>>,
     children: Option<Children>,
 ) -> impl IntoView {
     let ctx = expect_context::<ComboboxContext>();
@@ -140,8 +139,6 @@ pub fn ComboboxInput(
     let input_id = ctx.input_id.get_value();
     let options_id = ctx.options_id.get_value();
     let labelledby = expect_context::<LabelContext>().labelledby();
-    let _ = display_value;
-
     view! {
         <input
             id=input_id

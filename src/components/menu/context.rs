@@ -9,6 +9,4 @@ pub(crate) struct MenuContext {
     pub button_ref: NodeRef<leptos::html::Button>,
     pub items_ref: NodeRef<leptos::html::Div>,
     pub active_item_idx: RwSignal<Option<usize>>,
-    #[allow(dead_code)] // Used for typeahead search (TODO)
-    pub search_query: RwSignal<String>,
 }
