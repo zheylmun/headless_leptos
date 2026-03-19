@@ -28,19 +28,20 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
     let desc_ctx = DescriptionContext::new();
     provide_context(desc_ctx.clone());
 
-    let confirm_active = move || {
+    let on_confirm = Callback::new(move |_: ()| {
         let idx = active_idx.get();
         registered_values.with(|vals| {
             if let Some(val) = vals.get(idx) {
                 selection.set(Some(val.clone()));
             }
         });
-    };
+    });
 
     let ctx = RadioGroupContext {
         option_count,
         active_idx,
         disabled,
+        on_confirm,
     };
     provide_context(ctx);
 
@@ -66,18 +67,18 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
             Some(Key::ArrowDown | Key::ArrowRight) => {
                 ev.prevent_default();
                 active_idx.update(|idx| *idx = (*idx + 1) % count);
-                confirm_active();
+                on_confirm.run(());
             }
             Some(Key::ArrowUp | Key::ArrowLeft) => {
                 ev.prevent_default();
                 active_idx.update(|idx| {
                     *idx = idx.checked_sub(1).unwrap_or(count - 1);
                 });
-                confirm_active();
+                on_confirm.run(());
             }
             Some(Key::Space | Key::Enter) => {
                 ev.prevent_default();
-                confirm_active();
+                on_confirm.run(());
             }
             _ => {}
         }
@@ -123,7 +124,6 @@ pub fn RadioGroupOption<T: Clone + PartialEq + Send + Sync + 'static>(
 
     let value_a = value.clone();
     let value_b = value.clone();
-    let value_for_click = value.clone();
 
     let id = generate_id("radio-option");
 
@@ -139,7 +139,7 @@ pub fn RadioGroupOption<T: Clone + PartialEq + Send + Sync + 'static>(
     let handle_click = move |_: web_sys::MouseEvent| {
         if !is_disabled {
             ctx.active_idx.set(my_index);
-            sel_ctx.selection.set(Some(value_for_click.clone()));
+            ctx.on_confirm.run(());
         }
     };
 

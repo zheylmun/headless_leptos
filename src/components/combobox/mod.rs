@@ -25,7 +25,34 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
     let options_ref = NodeRef::<leptos::html::Div>::new();
     let active_option_idx = RwSignal::new(Option::<usize>::None);
     let option_count = RwSignal::new(0usize);
+    let option_labels: RwSignal<Vec<String>> = RwSignal::new(Vec::new());
     let query = RwSignal::new(String::new());
+
+    let visible_indices = Memo::new(move |_| {
+        let q = query.get().to_lowercase();
+        let count = option_count.get();
+        if q.is_empty() {
+            return (0..count).collect::<Vec<_>>();
+        }
+        option_labels.with(|labels| {
+            labels
+                .iter()
+                .enumerate()
+                .filter(|(_, label)| label.to_lowercase().contains(&q))
+                .map(|(i, _)| i)
+                .collect()
+        })
+    });
+
+    // Reset active index when the active option becomes hidden by filtering
+    Effect::new(move |_| {
+        let visible = visible_indices.get();
+        if let Some(idx) = active_option_idx.get() {
+            if !visible.contains(&idx) {
+                active_option_idx.set(visible.first().copied());
+            }
+        }
+    });
 
     let label_ctx = LabelContext::new();
     provide_context(label_ctx.clone());
@@ -57,6 +84,8 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
         options_ref,
         active_option_idx,
         option_count,
+        option_labels,
+        visible_indices,
         query,
         disabled,
         on_confirm,
@@ -91,6 +120,7 @@ pub fn ComboboxInput(
         if let Some(input) = ev.target().and_then(|t| t.dyn_into::<web_sys::HtmlInputElement>().ok()) {
             ctx.query.set(input.value());
         }
+        ctx.active_option_idx.set(None);
         ctx.state.set(OpenClosedState::Open);
     };
 
@@ -98,7 +128,6 @@ pub fn ComboboxInput(
         if ctx.disabled {
             return;
         }
-        let count = ctx.option_count.get();
         match Key::from_event(&ev) {
             Some(Key::Escape) => {
                 if ctx.state.get().is_open() {
@@ -115,27 +144,40 @@ pub fn ComboboxInput(
             Some(Key::ArrowDown) => {
                 ev.prevent_default();
                 ctx.state.set(OpenClosedState::Open);
-                ctx.active_option_idx.update(|idx| {
-                    *idx = Some(match *idx {
-                        Some(i) if count > 0 => (i + 1) % count,
-                        _ => 0,
-                    });
-                });
+                let visible = ctx.visible_indices.get();
+                if !visible.is_empty() {
+                    let current_pos = ctx
+                        .active_option_idx
+                        .get()
+                        .and_then(|idx| visible.iter().position(|&i| i == idx));
+                    let next = match current_pos {
+                        Some(pos) => visible[(pos + 1) % visible.len()],
+                        None => visible[0],
+                    };
+                    ctx.active_option_idx.set(Some(next));
+                }
             }
             Some(Key::ArrowUp) => {
                 ev.prevent_default();
                 ctx.state.set(OpenClosedState::Open);
-                ctx.active_option_idx.update(|idx| {
-                    *idx = Some(match *idx {
-                        Some(i) if i > 0 => i - 1,
-                        _ if count > 0 => count - 1,
-                        _ => 0,
-                    });
-                });
+                let visible = ctx.visible_indices.get();
+                if !visible.is_empty() {
+                    let current_pos = ctx
+                        .active_option_idx
+                        .get()
+                        .and_then(|idx| visible.iter().position(|&i| i == idx));
+                    let prev = match current_pos {
+                        Some(pos) if pos > 0 => visible[pos - 1],
+                        Some(_) => *visible.last().unwrap(),
+                        None => *visible.last().unwrap(),
+                    };
+                    ctx.active_option_idx.set(Some(prev));
+                }
             }
             Some(Key::Home) => {
                 ev.prevent_default();
-                ctx.active_option_idx.set(Some(0));
+                let visible = ctx.visible_indices.get();
+                ctx.active_option_idx.set(visible.first().copied());
             }
             _ => {}
         }
@@ -226,7 +268,7 @@ pub fn ComboboxOptions(
 }
 
 #[component]
-pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
+pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + std::fmt::Display + 'static>(
     value: T,
     #[prop(optional)] disabled: bool,
     children: Children,
@@ -237,18 +279,21 @@ pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
 
     let my_index = {
         let value_clone = value.clone();
+        let label = value.to_string();
         let idx = sel_ctx.registered_values.try_update(|vals| {
             let idx = vals.len();
             vals.push(value_clone);
             idx
         }).unwrap_or(0);
         ctx.option_count.update(|c| *c += 1);
+        ctx.option_labels.update(|labels| labels.push(label));
         idx
     };
 
     let value_a = value.clone();
     let value_b = value.clone();
 
+    let is_visible = move || ctx.visible_indices.with(|vis| vis.contains(&my_index));
     let is_active = move || ctx.active_option_idx.get() == Some(my_index);
 
     let handle_click = move |_: web_sys::MouseEvent| {
@@ -267,6 +312,7 @@ pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
             class:selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b))
             class:active=is_active
             attr:data-disabled=disabled.then_some("")
+            style:display=move || if is_visible() { "" } else { "none" }
             on:click=handle_click
         >
             {children()}
