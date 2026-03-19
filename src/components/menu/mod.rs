@@ -133,6 +133,10 @@ pub fn MenuItems(
     let items_id = ctx.items_id.get_value();
     let button_id = ctx.button_id.get_value();
 
+    ctx.items_ref.on_load(move |el| {
+        let _ = el.focus();
+    });
+
     move || {
         if ctx.state.get().is_open() {
             Some(view! {
@@ -144,6 +148,7 @@ pub fn MenuItems(
                     aria-labelledby=button_id.clone()
                     on:keydown=handle_keydown
                     attr:data-open=""
+                    style:outline="none"
                 >
                     {children()}
                 </div>

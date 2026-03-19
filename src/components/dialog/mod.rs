@@ -56,6 +56,12 @@ pub fn Dialog(
 
     let describedby = desc_ctx.describedby();
 
+    let dialog_ref = NodeRef::<leptos::html::Div>::new();
+
+    dialog_ref.on_load(move |el| {
+        let _ = el.focus();
+    });
+
     move || {
         if state.get().is_open() {
             let children = children.clone();
@@ -63,12 +69,15 @@ pub fn Dialog(
                 <Portal>
                     <div
                         id=id.get_value()
+                        node_ref=dialog_ref
                         role="dialog"
+                        tabindex="-1"
                         aria-modal="true"
                         aria-labelledby=title_id.get_value()
                         aria-describedby=move || describedby.get()
                         on:keydown=handle_keydown
                         attr:data-open=""
+                        style:outline="none"
                     >
                         {children()}
                     </div>

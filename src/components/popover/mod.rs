@@ -93,6 +93,10 @@ pub fn PopoverPanel(
 
     let panel_id = ctx.panel_id.get_value();
 
+    ctx.panel_ref.on_load(move |el| {
+        let _ = el.focus();
+    });
+
     move || {
         if ctx.state.get().is_open() {
             Some(view! {
@@ -102,6 +106,7 @@ pub fn PopoverPanel(
                     tabindex="-1"
                     on:keydown=handle_keydown
                     attr:data-open=""
+                    style:outline="none"
                 >
                     {children()}
                 </div>
