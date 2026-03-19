@@ -11,7 +11,7 @@ pub fn Switch(
     #[prop(optional)] default_checked: bool,
     #[prop(optional)] on_change: Option<Callback<bool>>,
     #[prop(optional)] disabled: bool,
-    children: Option<Children>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let controllable = Controllable::new(checked, default_checked, on_change);
     let id = generate_id("switch");

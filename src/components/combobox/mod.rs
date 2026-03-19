@@ -78,7 +78,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
 
 #[component]
 pub fn ComboboxInput(
-    children: Option<Children>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let ctx = expect_component_context::<ComboboxContext>("ComboboxInput", "Combobox");
 

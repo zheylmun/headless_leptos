@@ -115,7 +115,7 @@ pub fn DialogTitle(
 
 #[component]
 pub fn DialogBackdrop(
-    children: Option<Children>,
+    #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let ctx = expect_component_context::<DialogContext>("DialogBackdrop", "Dialog");
 
