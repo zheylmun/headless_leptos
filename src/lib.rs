@@ -13,7 +13,7 @@ pub mod prelude {
     pub use crate::primitives::inert::InertGuard;
 
     #[cfg(feature = "button")]
-    pub use crate::components::button::Button;
+    pub use crate::components::button::{Button, ButtonType};
 
     #[cfg(feature = "checkbox")]
     pub use crate::components::checkbox::{Checkbox, CheckboxState};
