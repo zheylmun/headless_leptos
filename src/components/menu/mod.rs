@@ -60,7 +60,21 @@ pub fn MenuButton(
             }
             Some(Key::Enter | Key::Space) if is_open => {
                 ev.prevent_default();
+                if let Some(idx) = ctx.active_item_idx.get() {
+                    if let Some(container) = ctx.items_ref.get() {
+                        let el: &web_sys::Element = &container;
+                        if let Ok(items) = el.query_selector_all("[role='menuitem']:not([data-disabled])") {
+                            if let Some(item) = items.item(idx as u32) {
+                                use wasm_bindgen::JsCast;
+                                if let Some(html_el) = item.dyn_ref::<web_sys::HtmlElement>() {
+                                    html_el.click();
+                                }
+                            }
+                        }
+                    }
+                }
                 ctx.state.set(OpenClosedState::Closed);
+                ctx.active_item_idx.set(None);
             }
             Some(Key::ArrowDown) => {
                 ev.prevent_default();
