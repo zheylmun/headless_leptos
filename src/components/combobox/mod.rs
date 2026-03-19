@@ -60,6 +60,17 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
     let selection = Controllable::new(value, default_value, on_change);
     let registered_values: RwSignal<Vec<T>> = RwSignal::new(Vec::new());
 
+    // Clear option registrations when the dropdown closes so they
+    // re-register fresh on next open (ComboboxOptions is conditionally
+    // rendered, so its children are recreated each time).
+    Effect::new(move |_| {
+        if state.get().is_closed() {
+            option_count.set(0);
+            option_labels.set(Vec::new());
+            registered_values.set(Vec::new());
+        }
+    });
+
     let on_confirm = Callback::new(move |_: ()| {
         if let Some(idx) = active_option_idx.get() {
             registered_values.with(|vals| {
@@ -67,6 +78,13 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
                     selection.set(Some(val.clone()));
                 }
             });
+            let label = option_labels.with(|labels| {
+                labels.get(idx).cloned().unwrap_or_default()
+            });
+            query.set(label.clone());
+            if let Some(input) = input_ref.get() {
+                input.set_value(&label);
+            }
             state.set(OpenClosedState::Closed);
             active_option_idx.set(None);
             if let Some(input) = input_ref.get() {
@@ -121,7 +139,9 @@ pub fn ComboboxInput(
             ctx.query.set(input.value());
         }
         ctx.active_option_idx.set(None);
-        ctx.state.set(OpenClosedState::Open);
+        if ctx.state.get().is_closed() {
+            ctx.state.set(OpenClosedState::Open);
+        }
     };
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
@@ -143,7 +163,9 @@ pub fn ComboboxInput(
             }
             Some(Key::ArrowDown) => {
                 ev.prevent_default();
-                ctx.state.set(OpenClosedState::Open);
+                if ctx.state.get().is_closed() {
+                    ctx.state.set(OpenClosedState::Open);
+                }
                 let visible = ctx.visible_indices.get();
                 if !visible.is_empty() {
                     let current_pos = ctx
@@ -159,7 +181,9 @@ pub fn ComboboxInput(
             }
             Some(Key::ArrowUp) => {
                 ev.prevent_default();
-                ctx.state.set(OpenClosedState::Open);
+                if ctx.state.get().is_closed() {
+                    ctx.state.set(OpenClosedState::Open);
+                }
                 let visible = ctx.visible_indices.get();
                 if !visible.is_empty() {
                     let current_pos = ctx
