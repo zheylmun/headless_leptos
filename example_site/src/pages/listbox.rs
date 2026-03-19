@@ -1,9 +1,10 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"let selected = RwSignal::new(None::<String>);
+const BASIC_CODE: &str = highlight_rust!(r#"let selected = RwSignal::new(None::<String>);
 let selected_signal: Signal<Option<String>> = selected.into();
 
 view! {
@@ -17,7 +18,7 @@ view! {
             // ...
         </ListboxOptions>
     </Listbox>
-}"#;
+}"#);
 
 #[component]
 pub fn ListboxPage() -> impl IntoView {

@@ -1,9 +1,10 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"view! {
+const BASIC_CODE: &str = highlight_rust!(r#"view! {
     <Tabs>
         <TabList>
             <Tab>"Overview"</Tab>
@@ -16,7 +17,7 @@ const BASIC_CODE: &str = r#"view! {
             <TabPanel>"cargo add headless_leptos"</TabPanel>
         </TabPanels>
     </Tabs>
-}"#;
+}"#);
 
 #[component]
 pub fn TabsPage() -> impl IntoView {

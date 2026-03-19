@@ -1,4 +1,17 @@
 use leptos::prelude::*;
+use highlight_macro::highlight_rust;
+
+use crate::components::CodeBlock;
+
+const INSTALL_CODE: &str = highlight_rust!(r#"cargo add headless_leptos"#);
+
+const USAGE_CODE: &str = highlight_rust!(r#"use headless_leptos::prelude::*;
+
+view! {
+    <Button on:click=move |_| { /* ... */ }>
+        "Click me"
+    </Button>
+}"#);
 
 #[component]
 pub fn HomePage() -> impl IntoView {
@@ -12,9 +25,7 @@ pub fn HomePage() -> impl IntoView {
 
             <div class="home-section">
                 <h2>"Install"</h2>
-                <div class="code-block">
-                    <pre>"cargo add headless_leptos"</pre>
-                </div>
+                <CodeBlock code=INSTALL_CODE />
             </div>
 
             <div class="home-section">
@@ -31,9 +42,7 @@ pub fn HomePage() -> impl IntoView {
 
             <div class="home-section">
                 <h2>"Usage"</h2>
-                <div class="code-block">
-                    <pre>"use headless_leptos::prelude::*;\n\nview! {\n    <Button on:click=move |_| { /* ... */ }>\n        \"Click me\"\n    </Button>\n}"</pre>
-                </div>
+                <CodeBlock code=USAGE_CODE />
             </div>
         </div>
     }

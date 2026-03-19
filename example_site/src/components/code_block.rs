@@ -4,7 +4,7 @@ use leptos::prelude::*;
 pub fn CodeBlock(code: &'static str) -> impl IntoView {
     view! {
         <div class="code-block">
-            <pre>{code}</pre>
+            <pre inner_html=code />
         </div>
     }
 }

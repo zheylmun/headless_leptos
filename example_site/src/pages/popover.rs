@@ -1,16 +1,17 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"view! {
+const BASIC_CODE: &str = highlight_rust!(r#"view! {
     <Popover>
         <PopoverButton>"Toggle Info"</PopoverButton>
         <PopoverPanel>
             <p>"This is a popover panel with extra information."</p>
         </PopoverPanel>
     </Popover>
-}"#;
+}"#);
 
 #[component]
 pub fn PopoverPage() -> impl IntoView {

@@ -1,9 +1,10 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"let open = RwSignal::new(false);
+const BASIC_CODE: &str = highlight_rust!(r#"let open = RwSignal::new(false);
 let open_signal: Signal<bool> = open.into();
 
 view! {
@@ -17,7 +18,7 @@ view! {
             <Button on:click=move |_| open.set(false)>"Close"</Button>
         </DialogPanel>
     </Dialog>
-}"#;
+}"#);
 
 #[component]
 pub fn DialogPage() -> impl IntoView {

@@ -1,9 +1,10 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"let count = RwSignal::new(0);
+const BASIC_CODE: &str = highlight_rust!(r#"let count = RwSignal::new(0);
 
 view! {
     <Button on:click=move |_| count.update(|c| *c += 1)>
@@ -11,7 +12,7 @@ view! {
     </Button>
     <Button disabled=true>"Disabled"</Button>
     <Button r#type=ButtonType::Submit>"Submit"</Button>
-}"#;
+}"#);
 
 #[component]
 pub fn ButtonPage() -> impl IntoView {

@@ -1,16 +1,17 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"let checked = RwSignal::new(false);
+const BASIC_CODE: &str = highlight_rust!(r#"let checked = RwSignal::new(false);
 let checked_signal: Signal<bool> = checked.into();
 
 view! {
     <Checkbox checked=checked_signal
               on_change=Callback::new(move |v| checked.set(v)) />
     <p>"Checked: " {move || checked.get().to_string()}</p>
-}"#;
+}"#);
 
 #[component]
 pub fn CheckboxPage() -> impl IntoView {

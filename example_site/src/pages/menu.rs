@@ -1,9 +1,10 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"let last_action = RwSignal::new(String::from("None"));
+const BASIC_CODE: &str = highlight_rust!(r#"let last_action = RwSignal::new(String::from("None"));
 
 view! {
     <Menu>
@@ -19,7 +20,7 @@ view! {
         </MenuItems>
     </Menu>
     <p>"Last action: " {move || last_action.get()}</p>
-}"#;
+}"#);
 
 #[component]
 pub fn MenuPage() -> impl IntoView {

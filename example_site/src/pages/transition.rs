@@ -2,9 +2,10 @@ use leptos::prelude::*;
 use headless_leptos::prelude::Button;
 use headless_leptos::prelude::Transition as HuiTransition;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"let show = RwSignal::new(true);
+const BASIC_CODE: &str = highlight_rust!(r#"let show = RwSignal::new(true);
 let show_signal: Signal<bool> = show.into();
 
 view! {
@@ -22,7 +23,7 @@ view! {
     >
         <div class="transition-box">"Hello!"</div>
     </Transition>
-}"#;
+}"#);
 
 #[component]
 pub fn TransitionPage() -> impl IntoView {

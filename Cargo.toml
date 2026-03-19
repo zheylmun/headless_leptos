@@ -1,5 +1,5 @@
 [workspace]
-members = ["example_site"]
+members = ["example_site", "highlight_macro"]
 resolver = "3"
 
 [package]

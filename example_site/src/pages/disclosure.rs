@@ -1,16 +1,17 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"view! {
+const BASIC_CODE: &str = highlight_rust!(r#"view! {
     <Disclosure>
         <DisclosureButton>"What is headless_leptos?"</DisclosureButton>
         <DisclosurePanel>
             <p>"A collection of unstyled, accessible UI components for Leptos."</p>
         </DisclosurePanel>
     </Disclosure>
-}"#;
+}"#);
 
 #[component]
 pub fn DisclosurePage() -> impl IntoView {

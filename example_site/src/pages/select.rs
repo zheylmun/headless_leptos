@@ -1,9 +1,10 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"view! {
+const BASIC_CODE: &str = highlight_rust!(r#"view! {
     <Field>
         <Label>"Country"</Label>
         <Select attr:class="native-select">
@@ -13,7 +14,7 @@ const BASIC_CODE: &str = r#"view! {
             <option value="de">"Germany"</option>
         </Select>
     </Field>
-}"#;
+}"#);
 
 #[component]
 pub fn SelectPage() -> impl IntoView {

@@ -269,9 +269,7 @@ body {
     overflow: hidden;
 }
 
-[data-theme="light"] .code-block {
-    background: #f5f5f7;
-}
+/* Code blocks always use dark background regardless of theme */
 
 .code-block pre {
     padding: 16px;

@@ -1,9 +1,10 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"let plan = RwSignal::new(None::<String>);
+const BASIC_CODE: &str = highlight_rust!(r#"let plan = RwSignal::new(None::<String>);
 let plan_signal: Signal<Option<String>> = plan.into();
 
 view! {
@@ -17,7 +18,7 @@ view! {
             <Label>"Pro — $19/mo"</Label>
         </RadioGroupOption>
     </RadioGroup>
-}"#;
+}"#);
 
 #[component]
 pub fn RadioGroupPage() -> impl IntoView {

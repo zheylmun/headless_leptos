@@ -1,15 +1,16 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"view! {
+const BASIC_CODE: &str = highlight_rust!(r#"view! {
     <Field>
         <Label>"Email"</Label>
         <input type="email" placeholder="you@example.com" />
         <Description>"We'll never share your email."</Description>
     </Field>
-}"#;
+}"#);
 
 #[component]
 pub fn FieldPage() -> impl IntoView {

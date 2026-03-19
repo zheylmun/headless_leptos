@@ -1,14 +1,15 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
+use highlight_macro::highlight_rust;
 use crate::components::ExampleCard;
 
-const BASIC_CODE: &str = r#"view! {
+const BASIC_CODE: &str = highlight_rust!(r#"view! {
     <Field>
         <Label>"Click me to focus the input"</Label>
         <input type="text" placeholder="Focused!" />
     </Field>
-}"#;
+}"#);
 
 #[component]
 pub fn LabelPage() -> impl IntoView {
