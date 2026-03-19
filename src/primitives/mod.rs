@@ -11,3 +11,4 @@ pub mod keyboard;
 pub mod open_closed;
 pub mod outside_click;
 pub mod scroll_lock;
+pub mod timing;

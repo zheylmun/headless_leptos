@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use crate::primitives::timing::{request_animation_frame, set_timeout};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TransitionState {
@@ -93,24 +94,5 @@ pub fn Transition(
         } else {
             None
         }
-    }
-}
-
-fn request_animation_frame(f: impl FnOnce() + 'static) {
-    use wasm_bindgen::prelude::*;
-    if let Some(window) = web_sys::window() {
-        let closure = Closure::once_into_js(f);
-        let _ = window.request_animation_frame(closure.as_ref().unchecked_ref());
-    }
-}
-
-fn set_timeout(f: impl FnOnce() + 'static, duration: std::time::Duration) {
-    use wasm_bindgen::prelude::*;
-    if let Some(window) = web_sys::window() {
-        let closure = Closure::once_into_js(f);
-        let _ = window.set_timeout_with_callback_and_timeout_and_arguments_0(
-            closure.as_ref().unchecked_ref(),
-            duration.as_millis() as i32,
-        );
     }
 }
