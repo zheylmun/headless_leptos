@@ -3,7 +3,7 @@ members = ["example_site"]
 resolver = "3"
 
 [package]
-name = "leptos_headless"
+name = "headless_leptos"
 version = "0.1.0"
 edition = "2024"
 

@@ -1,4 +1,4 @@
-# leptos_headless
+# headless_leptos
 
 Unstyled, accessible UI components for [Leptos](https://leptos.dev) 0.8. Inspired by [Headless UI](https://headlessui.com/).
 
@@ -29,21 +29,21 @@ Components handle accessibility attributes, keyboard navigation, and state manag
 
 ```toml
 [dependencies]
-leptos_headless = "0.1"
+headless_leptos = "0.1"
 ```
 
 All components are enabled by default. Use feature flags for tree-shaking:
 
 ```toml
 [dependencies]
-leptos_headless = { version = "0.1", default-features = false, features = ["tabs", "dialog"] }
+headless_leptos = { version = "0.1", default-features = false, features = ["tabs", "dialog"] }
 ```
 
 ### Example: Disclosure
 
 ```rust
 use leptos::prelude::*;
-use leptos_headless::prelude::*;
+use headless_leptos::prelude::*;
 
 #[component]
 fn MyDisclosure() -> impl IntoView {
@@ -60,7 +60,7 @@ fn MyDisclosure() -> impl IntoView {
 
 ```rust
 use leptos::prelude::*;
-use leptos_headless::prelude::*;
+use headless_leptos::prelude::*;
 
 #[component]
 fn ColorPicker() -> impl IntoView {

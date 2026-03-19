@@ -26,7 +26,7 @@ pub fn App() -> impl IntoView {
     view! {
         <div class="layout">
             <nav class="sidebar">
-                <h1>"leptos_headless"</h1>
+                <h1>"headless_leptos"</h1>
                 {COMPONENTS
                     .iter()
                     .map(|(id, name)| {

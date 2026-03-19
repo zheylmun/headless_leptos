@@ -1,11 +1,11 @@
 use leptos::prelude::*;
-use leptos_headless::prelude::*;
+use headless_leptos::prelude::*;
 
 use crate::demos::CodeBlock;
 
 const CODE: &str = r#"view! {
     <Disclosure>
-        <DisclosureButton>"What is leptos_headless?"</DisclosureButton>
+        <DisclosureButton>"What is headless_leptos?"</DisclosureButton>
         <DisclosurePanel>
             <p>"A collection of unstyled, accessible UI components for Leptos."</p>
         </DisclosurePanel>
@@ -21,7 +21,7 @@ pub fn DisclosureDemo() -> impl IntoView {
             <div class="demo-area">
                 <Disclosure>
                     <DisclosureButton attr:class="hui-btn">
-                        "What is leptos_headless?"
+                        "What is headless_leptos?"
                     </DisclosureButton>
                     <DisclosurePanel>
                         <div class="disclosure-panel">

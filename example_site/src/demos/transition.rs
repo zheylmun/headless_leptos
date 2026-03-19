@@ -1,6 +1,6 @@
 use leptos::prelude::*;
-use leptos_headless::prelude::Button;
-use leptos_headless::prelude::Transition as HuiTransition;
+use headless_leptos::prelude::Button;
+use headless_leptos::prelude::Transition as HuiTransition;
 
 use crate::demos::CodeBlock;
 

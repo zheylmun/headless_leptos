@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use leptos_headless::prelude::*;
+use headless_leptos::prelude::*;
 
 use crate::demos::CodeBlock;
 

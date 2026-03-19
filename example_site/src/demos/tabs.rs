@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use leptos_headless::prelude::*;
+use headless_leptos::prelude::*;
 
 use crate::demos::CodeBlock;
 
@@ -11,9 +11,9 @@ const CODE: &str = r#"view! {
             <Tab>"Install"</Tab>
         </TabList>
         <TabPanels>
-            <TabPanel>"leptos_headless provides unstyled, accessible components."</TabPanel>
+            <TabPanel>"headless_leptos provides unstyled, accessible components."</TabPanel>
             <TabPanel>"Keyboard navigation, ARIA roles, and data-* attributes."</TabPanel>
-            <TabPanel>"cargo add leptos_headless"</TabPanel>
+            <TabPanel>"cargo add headless_leptos"</TabPanel>
         </TabPanels>
     </Tabs>
 }"#;
@@ -33,13 +33,13 @@ pub fn TabsDemo() -> impl IntoView {
                     </TabList>
                     <TabPanels>
                         <TabPanel>
-                            <p>"leptos_headless provides a suite of unstyled, fully accessible UI components for Leptos 0.8. Style them however you like."</p>
+                            <p>"headless_leptos provides a suite of unstyled, fully accessible UI components for Leptos 0.8. Style them however you like."</p>
                         </TabPanel>
                         <TabPanel>
                             <p>"Full keyboard navigation, WAI-ARIA roles, data-* attribute hooks for styling, and controlled/uncontrolled patterns."</p>
                         </TabPanel>
                         <TabPanel>
-                            <pre style="color: var(--accent); font-family: var(--mono);">"cargo add leptos_headless"</pre>
+                            <pre style="color: var(--accent); font-family: var(--mono);">"cargo add headless_leptos"</pre>
                         </TabPanel>
                     </TabPanels>
                 </Tabs>

@@ -5,6 +5,6 @@ edition = "2024"
 
 [dependencies]
 leptos = { version = "0.8", features = ["csr"] }
-leptos_headless = { path = "..", features = ["full"] }
+headless_leptos = { path = "..", features = ["full"] }
 web-sys = { version = "0.3", features = ["ScrollIntoViewOptions", "ScrollBehavior"] }
 console_error_panic_hook = "0.1"
