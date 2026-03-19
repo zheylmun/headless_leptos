@@ -93,12 +93,11 @@ pub fn PopoverPanel(
 
     let panel_id = ctx.panel_id.get_value();
 
-    ctx.panel_ref.on_load(move |el| {
-        let _ = el.focus();
-    });
-
     move || {
         if ctx.state.get().is_open() {
+            ctx.panel_ref.on_load(move |el| {
+                let _ = el.focus();
+            });
             Some(view! {
                 <div
                     id=panel_id.clone()

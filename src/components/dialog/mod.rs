@@ -58,12 +58,11 @@ pub fn Dialog(
 
     let dialog_ref = NodeRef::<leptos::html::Div>::new();
 
-    dialog_ref.on_load(move |el| {
-        let _ = el.focus();
-    });
-
     move || {
         if state.get().is_open() {
+            dialog_ref.on_load(move |el| {
+                let _ = el.focus();
+            });
             let children = children.clone();
             Some(view! {
                 <Portal>
