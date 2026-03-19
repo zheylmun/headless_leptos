@@ -159,7 +159,14 @@ body {
     background: var(--accent-hover);
 }
 
-[data-disabled] {
+[data-disabled], button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.hui-btn:disabled, .hui-btn[data-disabled] {
+    background: var(--accent);
     opacity: 0.5;
     cursor: not-allowed;
     pointer-events: none;
@@ -167,12 +174,15 @@ body {
 
 /* Checkbox */
 [role="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
-    border: 2px solid var(--border);
+    width: 22px;
+    height: 22px;
+    background: transparent;
+    border: 2px solid var(--text-muted);
     border-radius: var(--radius-sm);
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
@@ -187,19 +197,20 @@ body {
 [role="checkbox"]::after {
     content: "";
     display: block;
-    width: 10px;
-    height: 10px;
 }
 
 [role="checkbox"][data-checked]::after {
     content: "✓";
     color: #fff;
     font-size: 14px;
+    font-weight: 700;
     line-height: 1;
 }
 
 /* Switch */
 [role="switch"] {
+    appearance: none;
+    -webkit-appearance: none;
     position: relative;
     width: 44px;
     height: 24px;
@@ -492,7 +503,7 @@ button[data-open] {
     content: "";
     width: 18px;
     height: 18px;
-    border: 2px solid var(--border);
+    border: 2px solid var(--text-muted);
     border-radius: 50%;
     flex-shrink: 0;
     transition: border-color 0.15s, box-shadow 0.15s;
