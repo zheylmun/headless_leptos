@@ -20,6 +20,8 @@ pub fn Transition(
     #[prop(optional)] leave: Option<String>,
     #[prop(optional)] leave_from: Option<String>,
     #[prop(optional)] leave_to: Option<String>,
+    /// Duration in milliseconds for the leave transition before hiding the element.
+    #[prop(optional)] duration_ms: Option<u64>,
     children: ChildrenFn,
 ) -> impl IntoView {
     let is_visible = RwSignal::new(show.get_untracked());
@@ -74,7 +76,7 @@ pub fn Transition(
                         is_visible.set(false);
                     }
                 },
-                std::time::Duration::from_millis(300),
+                std::time::Duration::from_millis(duration_ms.unwrap_or(150)),
             );
         }
 
