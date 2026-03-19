@@ -47,10 +47,10 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
     // Reset active index when the active option becomes hidden by filtering
     Effect::new(move |_| {
         let visible = visible_indices.get();
-        if let Some(idx) = active_option_idx.get() {
-            if !visible.contains(&idx) {
-                active_option_idx.set(visible.first().copied());
-            }
+        if let Some(idx) = active_option_idx.get()
+            && !visible.contains(&idx)
+        {
+            active_option_idx.set(visible.first().copied());
         }
     });
 
@@ -71,7 +71,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
         }
     });
 
-    let on_confirm = Callback::new(move |_: ()| {
+    let on_confirm = Callback::new(move |(): ()| {
         if let Some(idx) = active_option_idx.get() {
             registered_values.with(|vals| {
                 if let Some(val) = vals.get(idx) {
@@ -192,8 +192,7 @@ pub fn ComboboxInput(
                         .and_then(|idx| visible.iter().position(|&i| i == idx));
                     let prev = match current_pos {
                         Some(pos) if pos > 0 => visible[pos - 1],
-                        Some(_) => *visible.last().unwrap(),
-                        None => *visible.last().unwrap(),
+                        Some(_) | None => *visible.last().unwrap(),
                     };
                     ctx.active_option_idx.set(Some(prev));
                 }
@@ -240,6 +239,9 @@ pub fn ComboboxButton(
     let toggle = move |_: web_sys::MouseEvent| {
         if !ctx.disabled {
             ctx.state.update(|s| *s = s.toggle());
+            if let Some(input) = ctx.input_ref.get() {
+                let _ = input.focus();
+            }
         }
     };
 
