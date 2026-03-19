@@ -1,5 +1,8 @@
 mod app;
-mod demos;
+mod components;
+mod layout;
+mod pages;
+mod theme;
 
 pub fn main() {
     console_error_panic_hook::set_once();

@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"view! {
+const BASIC_CODE: &str = r#"view! {
     <Disclosure>
         <DisclosureButton>"What is headless_leptos?"</DisclosureButton>
         <DisclosurePanel>
@@ -13,12 +13,13 @@ const CODE: &str = r#"view! {
 }"#;
 
 #[component]
-pub fn DisclosureDemo() -> impl IntoView {
+pub fn DisclosurePage() -> impl IntoView {
     view! {
-        <section id="disclosure" class="component-section">
-            <h2>"Disclosure"</h2>
-            <p>"Expandable sections for FAQ-style content."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Disclosure"</h1>
+            <p class="page-description">"Expandable sections for FAQ-style content."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <Disclosure>
                     <DisclosureButton attr:class="hui-btn">
                         "What is headless_leptos?"
@@ -41,8 +42,7 @@ pub fn DisclosureDemo() -> impl IntoView {
                         </DisclosurePanel>
                     </Disclosure>
                 </div>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

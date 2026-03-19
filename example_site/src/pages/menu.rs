@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"let last_action = RwSignal::new(String::from("None"));
+const BASIC_CODE: &str = r#"let last_action = RwSignal::new(String::from("None"));
 
 view! {
     <Menu>
@@ -22,14 +22,15 @@ view! {
 }"#;
 
 #[component]
-pub fn MenuDemo() -> impl IntoView {
+pub fn MenuPage() -> impl IntoView {
     let last_action = RwSignal::new(String::from("None"));
 
     view! {
-        <section id="menu" class="component-section">
-            <h2>"Menu"</h2>
-            <p>"A dropdown menu with keyboard navigation."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Menu"</h1>
+            <p class="page-description">"A dropdown menu with keyboard navigation."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <div class="menu-wrapper">
                     <Menu>
                         <MenuButton attr:class="hui-btn">
@@ -54,8 +55,7 @@ pub fn MenuDemo() -> impl IntoView {
                 <p class="status-text mt-sm">
                     "Last action: " {move || last_action.get()}
                 </p>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

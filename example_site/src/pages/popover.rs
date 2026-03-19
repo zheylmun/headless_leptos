@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"view! {
+const BASIC_CODE: &str = r#"view! {
     <Popover>
         <PopoverButton>"Toggle Info"</PopoverButton>
         <PopoverPanel>
@@ -13,12 +13,13 @@ const CODE: &str = r#"view! {
 }"#;
 
 #[component]
-pub fn PopoverDemo() -> impl IntoView {
+pub fn PopoverPage() -> impl IntoView {
     view! {
-        <section id="popover" class="component-section">
-            <h2>"Popover"</h2>
-            <p>"A floating panel toggled by a button."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Popover"</h1>
+            <p class="page-description">"A floating panel toggled by a button."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <div class="popover-wrapper">
                     <Popover>
                         <PopoverButton attr:class="hui-btn">
@@ -30,8 +31,7 @@ pub fn PopoverDemo() -> impl IntoView {
                         </PopoverPanel>
                     </Popover>
                 </div>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

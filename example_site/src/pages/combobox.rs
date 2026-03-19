@@ -1,16 +1,16 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"let selected = RwSignal::new(None::<String>);
+const BASIC_CODE: &str = r#"let selected = RwSignal::new(None::<String>);
 let selected_signal: Signal<Option<String>> = selected.into();
 
 view! {
     <Combobox value=selected_signal
               on_change=Callback::new(move |v| selected.set(v))>
         <div class="combobox-input-row">
-            <ComboboxInput>{()}</ComboboxInput>
+            <ComboboxInput />
             <ComboboxButton>"▾"</ComboboxButton>
         </div>
         <ComboboxOptions>
@@ -21,15 +21,16 @@ view! {
 }"#;
 
 #[component]
-pub fn ComboboxDemo() -> impl IntoView {
+pub fn ComboboxPage() -> impl IntoView {
     let selected = RwSignal::new(None::<String>);
     let selected_signal: Signal<Option<String>> = selected.into();
 
     view! {
-        <section id="combobox" class="component-section">
-            <h2>"Combobox"</h2>
-            <p>"A filterable dropdown with text input."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Combobox"</h1>
+            <p class="page-description">"A filterable dropdown with text input."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <div class="combobox-wrapper">
                     <Combobox
                         value=selected_signal
@@ -53,8 +54,7 @@ pub fn ComboboxDemo() -> impl IntoView {
                 <p class="status-text mt-sm">
                     "Selected: " {move || selected.get().unwrap_or_else(|| "None".into())}
                 </p>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

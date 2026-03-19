@@ -1,4 +1,4 @@
-mod code_block;
+mod home;
 mod button;
 mod checkbox;
 mod switch;
@@ -16,7 +16,7 @@ mod label;
 mod description;
 mod transition;
 
-pub use code_block::*;
+pub use home::*;
 pub use button::*;
 pub use checkbox::*;
 pub use switch::*;

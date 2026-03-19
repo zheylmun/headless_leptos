@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"view! {
+const BASIC_CODE: &str = r#"view! {
     <Field>
         <Label>"Email"</Label>
         <input type="email" placeholder="you@example.com" />
@@ -12,12 +12,13 @@ const CODE: &str = r#"view! {
 }"#;
 
 #[component]
-pub fn FieldDemo() -> impl IntoView {
+pub fn FieldPage() -> impl IntoView {
     view! {
-        <section id="field" class="component-section">
-            <h2>"Field"</h2>
-            <p>"Groups a Label, input, and Description with automatic ARIA wiring."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Field"</h1>
+            <p class="page-description">"Groups a Label, input, and Description with automatic ARIA wiring."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <div class="field-wrapper">
                     <Field>
                         <Label>"Email"</Label>
@@ -27,8 +28,7 @@ pub fn FieldDemo() -> impl IntoView {
                         </Description>
                     </Field>
                 </div>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

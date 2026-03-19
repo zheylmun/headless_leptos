@@ -1,59 +1,35 @@
 use leptos::prelude::*;
+use leptos_router::components::*;
+use leptos_router::path;
 
-use crate::demos::*;
-
-const COMPONENTS: &[(&str, &str)] = &[
-    ("button", "Button"),
-    ("checkbox", "Checkbox"),
-    ("switch", "Switch"),
-    ("disclosure", "Disclosure"),
-    ("dialog", "Dialog"),
-    ("popover", "Popover"),
-    ("menu", "Menu"),
-    ("tabs", "Tabs"),
-    ("listbox", "Listbox"),
-    ("combobox", "Combobox"),
-    ("radio-group", "RadioGroup"),
-    ("select", "Select"),
-    ("field", "Field"),
-    ("label", "Label"),
-    ("description", "Description"),
-    ("transition", "Transition"),
-];
+use crate::layout::Layout;
+use crate::pages::*;
 
 #[component]
 pub fn App() -> impl IntoView {
     view! {
-        <div class="layout">
-            <nav class="sidebar">
-                <h1>"headless_leptos"</h1>
-                {COMPONENTS
-                    .iter()
-                    .map(|(id, name)| {
-                        view! {
-                            <a href=format!("#{id}")>{*name}</a>
-                        }
-                    })
-                    .collect_view()}
-            </nav>
-            <main class="content">
-                <ButtonDemo />
-                <CheckboxDemo />
-                <SwitchDemo />
-                <DisclosureDemo />
-                <DialogDemo />
-                <PopoverDemo />
-                <MenuDemo />
-                <TabsDemo />
-                <ListboxDemo />
-                <ComboboxDemo />
-                <RadioGroupDemo />
-                <SelectDemo />
-                <FieldDemo />
-                <LabelDemo />
-                <DescriptionDemo />
-                <TransitionDemo />
-            </main>
-        </div>
+        <Router>
+            <Routes fallback=|| view! { <p>"Page not found"</p> }>
+                <ParentRoute path=path!("") view=Layout>
+                    <Route path=path!("") view=HomePage />
+                    <Route path=path!("button") view=ButtonPage />
+                    <Route path=path!("switch") view=SwitchPage />
+                    <Route path=path!("checkbox") view=CheckboxPage />
+                    <Route path=path!("disclosure") view=DisclosurePage />
+                    <Route path=path!("dialog") view=DialogPage />
+                    <Route path=path!("popover") view=PopoverPage />
+                    <Route path=path!("menu") view=MenuPage />
+                    <Route path=path!("tabs") view=TabsPage />
+                    <Route path=path!("listbox") view=ListboxPage />
+                    <Route path=path!("combobox") view=ComboboxPage />
+                    <Route path=path!("radio-group") view=RadioGroupPage />
+                    <Route path=path!("select") view=SelectPage />
+                    <Route path=path!("field") view=FieldPage />
+                    <Route path=path!("label") view=LabelPage />
+                    <Route path=path!("description") view=DescriptionPage />
+                    <Route path=path!("transition") view=TransitionPage />
+                </ParentRoute>
+            </Routes>
+        </Router>
     }
 }

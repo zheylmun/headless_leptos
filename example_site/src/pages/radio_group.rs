@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"let plan = RwSignal::new(None::<String>);
+const BASIC_CODE: &str = r#"let plan = RwSignal::new(None::<String>);
 let plan_signal: Signal<Option<String>> = plan.into();
 
 view! {
@@ -20,15 +20,16 @@ view! {
 }"#;
 
 #[component]
-pub fn RadioGroupDemo() -> impl IntoView {
+pub fn RadioGroupPage() -> impl IntoView {
     let plan = RwSignal::new(None::<String>);
     let plan_signal: Signal<Option<String>> = plan.into();
 
     view! {
-        <section id="radio-group" class="component-section">
-            <h2>"RadioGroup"</h2>
-            <p>"A group of radio options with keyboard navigation."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Radio Group"</h1>
+            <p class="page-description">"A group of radio options with keyboard navigation."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <RadioGroup
                     value=plan_signal
                     on_change=Callback::new(move |v| plan.set(v))
@@ -47,8 +48,7 @@ pub fn RadioGroupDemo() -> impl IntoView {
                 <p class="status-text mt-sm">
                     "Selected: " {move || plan.get().unwrap_or_else(|| "None".into())}
                 </p>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

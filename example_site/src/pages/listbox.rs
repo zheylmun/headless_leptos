@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"let selected = RwSignal::new(None::<String>);
+const BASIC_CODE: &str = r#"let selected = RwSignal::new(None::<String>);
 let selected_signal: Signal<Option<String>> = selected.into();
 
 view! {
@@ -20,15 +20,16 @@ view! {
 }"#;
 
 #[component]
-pub fn ListboxDemo() -> impl IntoView {
+pub fn ListboxPage() -> impl IntoView {
     let selected = RwSignal::new(None::<String>);
     let selected_signal: Signal<Option<String>> = selected.into();
 
     view! {
-        <section id="listbox" class="component-section">
-            <h2>"Listbox"</h2>
-            <p>"A custom select dropdown with keyboard navigation."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Listbox"</h1>
+            <p class="page-description">"A custom select dropdown with keyboard navigation."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <div class="listbox-wrapper">
                     <Listbox
                         value=selected_signal
@@ -49,8 +50,7 @@ pub fn ListboxDemo() -> impl IntoView {
                 <p class="status-text mt-sm">
                     "Selected: " {move || selected.get().unwrap_or_else(|| "None".into())}
                 </p>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

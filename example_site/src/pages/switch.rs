@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"let enabled = RwSignal::new(false);
+const BASIC_CODE: &str = r#"let enabled = RwSignal::new(false);
 let enabled_signal: Signal<bool> = enabled.into();
 
 view! {
@@ -13,15 +13,16 @@ view! {
 }"#;
 
 #[component]
-pub fn SwitchDemo() -> impl IntoView {
+pub fn SwitchPage() -> impl IntoView {
     let enabled = RwSignal::new(false);
     let enabled_signal: Signal<bool> = enabled.into();
 
     view! {
-        <section id="switch" class="component-section">
-            <h2>"Switch"</h2>
-            <p>"A toggle switch with label."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Switch"</h1>
+            <p class="page-description">"A toggle switch with label."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <div class="demo-row">
                     <Switch
                         checked=enabled_signal
@@ -32,8 +33,7 @@ pub fn SwitchDemo() -> impl IntoView {
                         {move || if enabled.get() { "On" } else { "Off" }}
                     </span>
                 </div>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

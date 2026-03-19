@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"let count = RwSignal::new(0);
+const BASIC_CODE: &str = r#"let count = RwSignal::new(0);
 
 view! {
     <Button on:click=move |_| count.update(|c| *c += 1)>
@@ -14,14 +14,15 @@ view! {
 }"#;
 
 #[component]
-pub fn ButtonDemo() -> impl IntoView {
+pub fn ButtonPage() -> impl IntoView {
     let count = RwSignal::new(0);
 
     view! {
-        <section id="button" class="component-section">
-            <h2>"Button"</h2>
-            <p>"A headless button with disabled state and type variants."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Button"</h1>
+            <p class="page-description">"A headless button with disabled state and type variants."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <div class="demo-row">
                     <Button
                         attr:class="hui-btn"
@@ -36,8 +37,7 @@ pub fn ButtonDemo() -> impl IntoView {
                         "Submit"
                     </Button>
                 </div>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"view! {
+const BASIC_CODE: &str = r#"view! {
     <Field>
         <Label>"Click me to focus the input"</Label>
         <input type="text" placeholder="Focused!" />
@@ -11,20 +11,20 @@ const CODE: &str = r#"view! {
 }"#;
 
 #[component]
-pub fn LabelDemo() -> impl IntoView {
+pub fn LabelPage() -> impl IntoView {
     view! {
-        <section id="label" class="component-section">
-            <h2>"Label"</h2>
-            <p>"A label that clicks to focus its associated input."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Label"</h1>
+            <p class="page-description">"A label that clicks to focus its associated input."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <div class="field-wrapper label-demo">
                     <Field>
                         <Label>"Click this label to focus the input"</Label>
                         <input type="text" placeholder="Focused!" />
                     </Field>
                 </div>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

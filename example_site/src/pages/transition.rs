@@ -2,9 +2,9 @@ use leptos::prelude::*;
 use headless_leptos::prelude::Button;
 use headless_leptos::prelude::Transition as HuiTransition;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"let show = RwSignal::new(true);
+const BASIC_CODE: &str = r#"let show = RwSignal::new(true);
 let show_signal: Signal<bool> = show.into();
 
 view! {
@@ -25,15 +25,16 @@ view! {
 }"#;
 
 #[component]
-pub fn TransitionDemo() -> impl IntoView {
+pub fn TransitionPage() -> impl IntoView {
     let show = RwSignal::new(true);
     let show_signal: Signal<bool> = show.into();
 
     view! {
-        <section id="transition" class="component-section">
-            <h2>"Transition"</h2>
-            <p>"CSS class-based enter/leave transitions."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Transition"</h1>
+            <p class="page-description">"CSS class-based enter/leave transitions."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <Button
                     attr:class="hui-btn mb-sm"
                     on:click=move |_| show.update(|s| *s = !*s)
@@ -53,8 +54,7 @@ pub fn TransitionDemo() -> impl IntoView {
                         <div class="transition-box">"Hello!"</div>
                     </HuiTransition>
                 </div>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

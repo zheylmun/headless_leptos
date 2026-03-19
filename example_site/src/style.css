@@ -1,6 +1,7 @@
 /* ── Reset & Base ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* ── Theme Variables ── */
 :root {
     --bg: #0f1117;
     --surface: #1a1d27;
@@ -15,9 +16,23 @@
     --radius-sm: 4px;
     --font: system-ui, -apple-system, sans-serif;
     --mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+    --dot-color: rgba(255, 255, 255, 0.06);
 }
 
-html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+[data-theme="light"] {
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --surface-hover: #f0f0f2;
+    --border: #e0e0e5;
+    --text: #1a1a2e;
+    --text-muted: #6b6b80;
+    --accent: #6366f1;
+    --accent-hover: #4f46e5;
+    --danger: #dc2626;
+    --dot-color: rgba(0, 0, 0, 0.06);
+}
+
+html { scroll-behavior: smooth; }
 
 body {
     font-family: var(--font);
@@ -27,34 +42,87 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* ── Layout ── */
-.layout {
+/* ── Site Layout ── */
+.site-layout {
     display: grid;
-    grid-template-columns: 260px 1fr;
+    grid-template-columns: 280px 1fr;
+    grid-template-rows: auto 1fr;
     min-height: 100vh;
+}
+
+/* ── Header ── */
+.site-header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.header-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.theme-toggle {
+    padding: 6px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.theme-toggle:hover {
+    color: var(--text);
+    border-color: var(--text-muted);
 }
 
 /* ── Sidebar ── */
 .sidebar {
     position: sticky;
     top: 0;
-    height: 100vh;
+    height: calc(100vh - 49px);
     overflow-y: auto;
     background: var(--surface);
     border-right: 1px solid var(--border);
-    padding: 24px 16px;
+    padding: 16px;
 }
 
-.sidebar h1 {
+.sidebar-brand {
+    display: block;
     font-size: 1.1rem;
     font-weight: 700;
-    margin-bottom: 24px;
     color: var(--accent);
+    text-decoration: none;
+    margin-bottom: 20px;
+    padding: 4px 8px;
+}
+
+.nav-group {
+    margin-bottom: 20px;
+}
+
+.nav-group-title {
+    display: block;
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
 }
 
 .sidebar a {
     display: block;
-    padding: 6px 12px;
+    padding: 5px 12px;
     border-radius: var(--radius-sm);
     color: var(--text-muted);
     text-decoration: none;
@@ -67,49 +135,141 @@ body {
     background: var(--surface-hover);
 }
 
-/* ── Content ── */
-.content {
-    padding: 48px 64px;
-    max-width: 900px;
+.sidebar a[aria-current="page"] {
+    color: var(--accent);
+    background: rgba(99, 102, 241, 0.1);
+    font-weight: 500;
 }
 
-.component-section {
-    margin-bottom: 64px;
+/* ── Page Content ── */
+.page-content {
+    padding: 40px 56px;
+    max-width: 960px;
+    overflow-y: auto;
 }
 
-.component-section h2 {
-    font-size: 1.5rem;
-    font-weight: 600;
+.page h1 {
+    font-size: 2rem;
+    font-weight: 700;
     margin-bottom: 8px;
 }
 
-.component-section > p {
+.page-description {
     color: var(--text-muted);
-    margin-bottom: 24px;
+    font-size: 1rem;
+    margin-bottom: 32px;
+    line-height: 1.6;
 }
 
-.demo-area {
+/* ── Home Page ── */
+.home-section {
+    margin-bottom: 40px;
+}
+
+.home-section h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.feature-list {
+    list-style: none;
+    padding: 0;
+}
+
+.feature-list li {
+    padding: 8px 0;
+    padding-left: 20px;
+    position: relative;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.feature-list li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+}
+
+/* ── Example Card ── */
+.example-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 24px;
-    margin-bottom: 16px;
+    margin-bottom: 24px;
+    overflow: hidden;
 }
 
-.demo-row {
+.example-card-header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.example-card-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.example-card-tabs {
+    display: flex;
+    gap: 2px;
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+}
+
+.example-card-tabs button {
+    padding: 4px 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+}
+
+.example-card-tabs button:hover {
+    color: var(--text);
+}
+
+.example-card-tabs button.active {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+}
+
+.example-card-body {
+    position: relative;
+}
+
+.example-preview {
+    padding: 32px 24px;
+    min-height: 80px;
+}
+
+/* ── Dot Grid ── */
+.dot-grid {
+    background-image: radial-gradient(circle, var(--dot-color) 1px, transparent 1px);
+    background-size: 20px 20px;
 }
 
 /* ── Code Block ── */
 .code-block {
     position: relative;
     background: #13151e;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
     overflow: hidden;
+}
+
+[data-theme="light"] .code-block {
+    background: #f5f5f7;
 }
 
 .code-block pre {
@@ -121,21 +281,13 @@ body {
     color: var(--text-muted);
 }
 
-.code-block .copy-btn {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 4px 10px;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    font-size: 0.75rem;
-    font-family: var(--font);
+/* ── Demo helpers ── */
+.demo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
 }
-
-.code-block .copy-btn:hover { color: var(--text); }
 
 /* ── Headless component styles ── */
 
@@ -253,7 +405,7 @@ button[data-open] {
     color: var(--text-muted);
 }
 
-/* Dialog & Backdrop — global (portal renders outside .content) */
+/* Dialog & Backdrop */
 [role="dialog"] {
     position: fixed;
     inset: 0;

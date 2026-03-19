@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"view! {
+const BASIC_CODE: &str = r#"view! {
     <Field>
         <Label>"Country"</Label>
         <Select attr:class="native-select">
@@ -16,12 +16,13 @@ const CODE: &str = r#"view! {
 }"#;
 
 #[component]
-pub fn SelectDemo() -> impl IntoView {
+pub fn SelectPage() -> impl IntoView {
     view! {
-        <section id="select" class="component-section">
-            <h2>"Select"</h2>
-            <p>"A native select element with Label integration."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Select"</h1>
+            <p class="page-description">"A native select element with Label integration."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <div class="field-wrapper">
                     <Field>
                         <Label>"Country"</Label>
@@ -34,8 +35,7 @@ pub fn SelectDemo() -> impl IntoView {
                         </Select>
                     </Field>
                 </div>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }

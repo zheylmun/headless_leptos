@@ -1,9 +1,9 @@
 use leptos::prelude::*;
 use headless_leptos::prelude::*;
 
-use crate::demos::CodeBlock;
+use crate::components::ExampleCard;
 
-const CODE: &str = r#"view! {
+const BASIC_CODE: &str = r#"view! {
     <Tabs>
         <TabList>
             <Tab>"Overview"</Tab>
@@ -11,7 +11,7 @@ const CODE: &str = r#"view! {
             <Tab>"Install"</Tab>
         </TabList>
         <TabPanels>
-            <TabPanel>"headless_leptos provides unstyled, accessible components."</TabPanel>
+            <TabPanel>"Headless Leptos provides unstyled, accessible components."</TabPanel>
             <TabPanel>"Keyboard navigation, ARIA roles, and data-* attributes."</TabPanel>
             <TabPanel>"cargo add headless_leptos"</TabPanel>
         </TabPanels>
@@ -19,12 +19,13 @@ const CODE: &str = r#"view! {
 }"#;
 
 #[component]
-pub fn TabsDemo() -> impl IntoView {
+pub fn TabsPage() -> impl IntoView {
     view! {
-        <section id="tabs" class="component-section">
-            <h2>"Tabs"</h2>
-            <p>"Tabbed interface with keyboard arrow-key navigation."</p>
-            <div class="demo-area">
+        <div class="page">
+            <h1>"Tabs"</h1>
+            <p class="page-description">"Tabbed interface with keyboard arrow-key navigation."</p>
+
+            <ExampleCard title="Basic Usage" code=BASIC_CODE>
                 <Tabs>
                     <TabList>
                         <Tab>"Overview"</Tab>
@@ -33,7 +34,7 @@ pub fn TabsDemo() -> impl IntoView {
                     </TabList>
                     <TabPanels>
                         <TabPanel>
-                            <p>"headless_leptos provides a suite of unstyled, fully accessible UI components for Leptos 0.8. Style them however you like."</p>
+                            <p>"Headless Leptos provides a suite of unstyled, fully accessible UI components for Leptos 0.8. Style them however you like."</p>
                         </TabPanel>
                         <TabPanel>
                             <p>"Full keyboard navigation, WAI-ARIA roles, data-* attribute hooks for styling, and controlled/uncontrolled patterns."</p>
@@ -43,8 +44,7 @@ pub fn TabsDemo() -> impl IntoView {
                         </TabPanel>
                     </TabPanels>
                 </Tabs>
-            </div>
-            <CodeBlock code=CODE />
-        </section>
+            </ExampleCard>
+        </div>
     }
 }
