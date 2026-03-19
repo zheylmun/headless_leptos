@@ -7,6 +7,7 @@ use crate::primitives::keyboard::Key;
 use crate::primitives::open_closed::OpenClosedState;
 use crate::components::label::LabelContext;
 use crate::components::description::DescriptionContext;
+use crate::primitives::context::expect_component_context;
 use context::DialogContext;
 
 #[component]
@@ -83,7 +84,7 @@ pub fn Dialog(
 pub fn DialogPanel(
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<DialogContext>();
+    let ctx = expect_component_context::<DialogContext>("DialogPanel", "Dialog");
     let panel_id = ctx.panel_id.get_value();
 
     view! {
@@ -102,7 +103,7 @@ pub fn DialogTitle(
     #[prop(optional)] id: Option<String>,
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<DialogContext>();
+    let ctx = expect_component_context::<DialogContext>("DialogTitle", "Dialog");
     let id = id.unwrap_or_else(|| ctx.title_id.get_value());
 
     view! {
@@ -116,7 +117,7 @@ pub fn DialogTitle(
 pub fn DialogBackdrop(
     children: Option<Children>,
 ) -> impl IntoView {
-    let ctx = expect_context::<DialogContext>();
+    let ctx = expect_component_context::<DialogContext>("DialogBackdrop", "Dialog");
 
     let handle_click = move |_: web_sys::MouseEvent| {
         ctx.on_close.run(false);

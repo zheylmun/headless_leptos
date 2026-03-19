@@ -6,6 +6,7 @@ use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use crate::components::label::LabelContext;
 use crate::components::description::DescriptionContext;
+use crate::primitives::context::expect_component_context;
 use context::{RadioGroupContext, RadioGroupSelectionContext};
 
 #[component]
@@ -102,8 +103,8 @@ pub fn RadioGroupOption<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional)] disabled: bool,
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<RadioGroupContext>();
-    let sel_ctx = expect_context::<RadioGroupSelectionContext<T>>();
+    let ctx = expect_component_context::<RadioGroupContext>("RadioGroupOption", "RadioGroup");
+    let sel_ctx = expect_component_context::<RadioGroupSelectionContext<T>>("RadioGroupOption", "RadioGroup");
 
     let my_index = {
         let value_clone = value.clone();

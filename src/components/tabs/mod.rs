@@ -3,6 +3,7 @@ mod context;
 use leptos::prelude::*;
 use crate::primitives::controllable::Controllable;
 use crate::primitives::id::generate_id;
+use crate::primitives::context::expect_component_context;
 use crate::primitives::keyboard::Key;
 use context::TabsContext;
 
@@ -49,7 +50,7 @@ pub fn Tab(
     #[prop(optional)] disabled: bool,
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<TabsContext>();
+    let ctx = expect_component_context::<TabsContext>("Tab", "Tabs");
     let id = generate_id("tab");
 
     // Register tab ID
@@ -141,7 +142,7 @@ pub fn TabPanel(
     #[prop(optional)] index: Option<usize>,
     children: ChildrenFn,
 ) -> impl IntoView {
-    let ctx = expect_context::<TabsContext>();
+    let ctx = expect_component_context::<TabsContext>("TabPanel", "Tabs");
     let id = generate_id("tab-panel");
 
     let panel_index = {

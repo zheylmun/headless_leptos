@@ -6,6 +6,7 @@ use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use crate::primitives::open_closed::OpenClosedState;
 use crate::components::label::LabelContext;
+use crate::primitives::context::expect_component_context;
 use context::{ListboxContext, ListboxSelectionContext};
 
 #[component]
@@ -78,7 +79,7 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
 pub fn ListboxButton(
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<ListboxContext>();
+    let ctx = expect_component_context::<ListboxContext>("ListboxButton", "Listbox");
 
     let toggle = move |_: web_sys::MouseEvent| {
         if !ctx.disabled {
@@ -137,7 +138,7 @@ pub fn ListboxButton(
 pub fn ListboxOptions(
     children: ChildrenFn,
 ) -> impl IntoView {
-    let ctx = expect_context::<ListboxContext>();
+    let ctx = expect_component_context::<ListboxContext>("ListboxOptions", "Listbox");
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
         let count = ctx.option_count.get();
@@ -216,8 +217,8 @@ pub fn ListboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional)] disabled: bool,
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<ListboxContext>();
-    let sel_ctx = expect_context::<ListboxSelectionContext<T>>();
+    let ctx = expect_component_context::<ListboxContext>("ListboxOption", "Listbox");
+    let sel_ctx = expect_component_context::<ListboxSelectionContext<T>>("ListboxOption", "Listbox");
     let id = generate_id("listbox-option");
 
     let my_index = {

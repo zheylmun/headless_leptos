@@ -3,6 +3,7 @@ mod context;
 use leptos::prelude::*;
 use crate::primitives::controllable::Controllable;
 use crate::primitives::id::generate_id;
+use crate::primitives::context::expect_component_context;
 use crate::primitives::keyboard::Key;
 use context::DisclosureContext;
 
@@ -44,7 +45,7 @@ pub fn Disclosure(
 pub fn DisclosureButton(
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<DisclosureContext>();
+    let ctx = expect_component_context::<DisclosureContext>("DisclosureButton", "Disclosure");
 
     let toggle = move |_: web_sys::MouseEvent| {
         ctx.state.set(!ctx.state.get());
@@ -81,7 +82,7 @@ pub fn DisclosureButton(
 pub fn DisclosurePanel(
     children: ChildrenFn,
 ) -> impl IntoView {
-    let ctx = expect_context::<DisclosureContext>();
+    let ctx = expect_component_context::<DisclosureContext>("DisclosurePanel", "Disclosure");
 
     let panel_id = ctx.panel_id.get_value();
     let button_id = ctx.button_id.get_value();

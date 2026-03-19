@@ -3,6 +3,7 @@ mod context;
 use leptos::prelude::*;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
+use crate::primitives::context::expect_component_context;
 use crate::primitives::open_closed::OpenClosedState;
 use context::MenuContext;
 
@@ -41,7 +42,7 @@ pub fn Menu(
 pub fn MenuButton(
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<MenuContext>();
+    let ctx = expect_component_context::<MenuContext>("MenuButton", "Menu");
 
     let toggle = move |_: web_sys::MouseEvent| {
         ctx.state.update(|s| *s = s.toggle());
@@ -87,7 +88,7 @@ pub fn MenuButton(
 pub fn MenuItems(
     children: ChildrenFn,
 ) -> impl IntoView {
-    let ctx = expect_context::<MenuContext>();
+    let ctx = expect_component_context::<MenuContext>("MenuItems", "Menu");
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
         match Key::from_event(&ev) {

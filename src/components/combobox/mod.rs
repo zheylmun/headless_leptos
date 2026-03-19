@@ -6,6 +6,7 @@ use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use crate::primitives::open_closed::OpenClosedState;
 use crate::components::label::LabelContext;
+use crate::primitives::context::expect_component_context;
 use context::{ComboboxContext, ComboboxSelectionContext};
 
 #[component]
@@ -79,7 +80,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
 pub fn ComboboxInput(
     children: Option<Children>,
 ) -> impl IntoView {
-    let ctx = expect_context::<ComboboxContext>();
+    let ctx = expect_component_context::<ComboboxContext>("ComboboxInput", "Combobox");
 
     let handle_input = move |ev: web_sys::Event| {
         use wasm_bindgen::JsCast;
@@ -164,7 +165,7 @@ pub fn ComboboxInput(
 pub fn ComboboxButton(
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<ComboboxContext>();
+    let ctx = expect_component_context::<ComboboxContext>("ComboboxButton", "Combobox");
 
     let toggle = move |_: web_sys::MouseEvent| {
         if !ctx.disabled {
@@ -195,7 +196,7 @@ pub fn ComboboxButton(
 pub fn ComboboxOptions(
     children: ChildrenFn,
 ) -> impl IntoView {
-    let ctx = expect_context::<ComboboxContext>();
+    let ctx = expect_component_context::<ComboboxContext>("ComboboxOptions", "Combobox");
     let options_id = ctx.options_id.get_value();
     let input_id = ctx.input_id.get_value();
 
@@ -226,8 +227,8 @@ pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional)] disabled: bool,
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<ComboboxContext>();
-    let sel_ctx = expect_context::<ComboboxSelectionContext<T>>();
+    let ctx = expect_component_context::<ComboboxContext>("ComboboxOption", "Combobox");
+    let sel_ctx = expect_component_context::<ComboboxSelectionContext<T>>("ComboboxOption", "Combobox");
     let id = generate_id("combobox-option");
 
     let my_index = {

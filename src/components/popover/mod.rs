@@ -3,6 +3,7 @@ mod context;
 use leptos::prelude::*;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
+use crate::primitives::context::expect_component_context;
 use crate::primitives::open_closed::OpenClosedState;
 use context::PopoverContext;
 
@@ -39,7 +40,7 @@ pub fn Popover(
 pub fn PopoverButton(
     children: Children,
 ) -> impl IntoView {
-    let ctx = expect_context::<PopoverContext>();
+    let ctx = expect_component_context::<PopoverContext>("PopoverButton", "Popover");
 
     let toggle = move |_: web_sys::MouseEvent| {
         ctx.state.update(|s| *s = s.toggle());
@@ -78,7 +79,7 @@ pub fn PopoverButton(
 pub fn PopoverPanel(
     children: ChildrenFn,
 ) -> impl IntoView {
-    let ctx = expect_context::<PopoverContext>();
+    let ctx = expect_component_context::<PopoverContext>("PopoverPanel", "Popover");
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
         if let Some(Key::Escape) = Key::from_event(&ev) {
