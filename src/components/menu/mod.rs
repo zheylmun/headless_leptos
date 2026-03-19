@@ -73,8 +73,6 @@ pub fn MenuButton(
                         }
                     }
                 }
-                ctx.state.set(OpenClosedState::Closed);
-                ctx.active_item_idx.set(None);
             }
             Some(Key::ArrowDown) => {
                 ev.prevent_default();
@@ -150,73 +148,24 @@ pub fn MenuItems(
 ) -> impl IntoView {
     let ctx = expect_component_context::<MenuContext>("MenuItems", "Menu");
 
-    let handle_keydown = move |ev: web_sys::KeyboardEvent| {
-        match Key::from_event(&ev) {
-            Some(Key::Escape) => {
-                ev.prevent_default();
-                ctx.state.set(OpenClosedState::Closed);
-                if let Some(btn) = ctx.button_ref.get() {
-                    let _ = btn.focus();
-                }
-            }
-            Some(Key::ArrowDown) => {
-                ev.prevent_default();
-                let count = ctx.item_count.get();
-                if count > 0 {
-                    ctx.active_item_idx.update(|idx| {
-                        *idx = Some(idx.map_or(0, |i| (i + 1) % count));
-                    });
-                }
-            }
-            Some(Key::ArrowUp) => {
-                ev.prevent_default();
-                let count = ctx.item_count.get();
-                if count > 0 {
-                    ctx.active_item_idx.update(|idx| {
-                        *idx = Some(match *idx {
-                            Some(i) if i > 0 => i - 1,
-                            _ => count - 1,
-                        });
-                    });
-                }
-            }
-            Some(Key::Home) => {
-                ev.prevent_default();
-                ctx.active_item_idx.set(Some(0));
-            }
-            Some(Key::Enter | Key::Space) => {
-                ev.prevent_default();
-                // Activate current item - consumer handles via on:click on MenuItem
-                ctx.state.set(OpenClosedState::Closed);
-                if let Some(btn) = ctx.button_ref.get() {
-                    let _ = btn.focus();
-                }
-            }
-            Some(Key::Tab) => {
-                ev.prevent_default();
-            }
-            _ => {}
-        }
-    };
-
     let items_id = ctx.items_id.get_value();
     let button_id = ctx.button_id.get_value();
 
+    let handle_item_click = move |_: web_sys::MouseEvent| {
+        ctx.state.set(OpenClosedState::Closed);
+        ctx.active_item_idx.set(None);
+    };
+
     move || {
         if ctx.state.get().is_open() {
-            ctx.items_ref.on_load(move |el| {
-                let _ = el.focus();
-            });
             Some(view! {
                 <div
                     id=items_id.clone()
                     node_ref=ctx.items_ref
                     role="menu"
-                    tabindex="0"
                     aria-labelledby=button_id.clone()
-                    on:keydown=handle_keydown
                     attr:data-open=""
-                    style:outline="none"
+                    on:click=handle_item_click
                 >
                     {children()}
                 </div>
