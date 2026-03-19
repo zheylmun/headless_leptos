@@ -41,6 +41,10 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
                 }
             });
             state.set(OpenClosedState::Closed);
+            active_option_idx.set(None);
+            if let Some(input) = input_ref.get() {
+                let _ = input.focus();
+            }
         }
     });
 
@@ -244,14 +248,13 @@ pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
 
     let value_a = value.clone();
     let value_b = value.clone();
-    let value_for_click = value.clone();
 
     let is_active = move || ctx.active_option_idx.get() == Some(my_index);
 
     let handle_click = move |_: web_sys::MouseEvent| {
         if !disabled {
-            sel_ctx.selection.set(Some(value_for_click.clone()));
-            ctx.state.set(OpenClosedState::Closed);
+            ctx.active_option_idx.set(Some(my_index));
+            ctx.on_confirm.run(());
         }
     };
 
