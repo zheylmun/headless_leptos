@@ -91,19 +91,59 @@ pub fn ListboxButton(
         if ctx.disabled {
             return;
         }
+        let is_open = ctx.state.get().is_open();
         match Key::from_event(&ev) {
-            Some(Key::Enter | Key::Space | Key::ArrowDown) => {
+            Some(Key::Enter | Key::Space) if !is_open => {
                 ev.prevent_default();
                 ctx.state.set(OpenClosedState::Open);
                 ctx.active_option_idx.set(Some(0));
             }
+            Some(Key::Enter | Key::Space) if is_open => {
+                ev.prevent_default();
+                ctx.on_confirm.run(());
+            }
+            Some(Key::ArrowDown) => {
+                ev.prevent_default();
+                if !is_open {
+                    ctx.state.set(OpenClosedState::Open);
+                }
+                let count = ctx.option_count.get();
+                if count > 0 {
+                    ctx.active_option_idx.update(|idx| {
+                        *idx = Some(idx.map_or(0, |i| (i + 1) % count));
+                    });
+                }
+            }
             Some(Key::ArrowUp) => {
                 ev.prevent_default();
-                ctx.state.set(OpenClosedState::Open);
+                if !is_open {
+                    ctx.state.set(OpenClosedState::Open);
+                }
+                let count = ctx.option_count.get();
+                if count > 0 {
+                    ctx.active_option_idx.update(|idx| {
+                        *idx = Some(match *idx {
+                            Some(i) if i > 0 => i - 1,
+                            _ => count - 1,
+                        });
+                    });
+                }
+            }
+            Some(Key::Home) if is_open => {
+                ev.prevent_default();
+                ctx.active_option_idx.set(Some(0));
+            }
+            Some(Key::End) if is_open => {
+                ev.prevent_default();
                 let count = ctx.option_count.get();
                 if count > 0 {
                     ctx.active_option_idx.set(Some(count - 1));
                 }
+            }
+            Some(Key::Escape) if is_open => {
+                ev.prevent_default();
+                ctx.state.set(OpenClosedState::Closed);
+                ctx.active_option_idx.set(None);
             }
             _ => {}
         }
@@ -192,6 +232,9 @@ pub fn ListboxOptions(
 
     move || {
         if ctx.state.get().is_open() {
+            ctx.options_ref.on_load(move |el| {
+                let _ = el.focus();
+            });
             Some(view! {
                 <div
                     id=options_id.clone()
@@ -201,6 +244,7 @@ pub fn ListboxOptions(
                     aria-labelledby=button_id.clone()
                     on:keydown=handle_keydown
                     attr:data-open=""
+                    style:outline="none"
                 >
                     {children()}
                 </div>
@@ -254,8 +298,8 @@ pub fn ListboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
             role="option"
             aria-selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_a)).to_string()
             aria-disabled=disabled.to_string()
-            attr:data-selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b)).then_some("")
-            attr:data-active=move || is_active().then_some("")
+            class:selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b))
+            class:active=is_active
             attr:data-disabled=disabled.then_some("")
             on:click=handle_click
         >

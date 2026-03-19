@@ -9,4 +9,5 @@ pub(crate) struct MenuContext {
     pub button_ref: NodeRef<leptos::html::Button>,
     pub items_ref: NodeRef<leptos::html::Div>,
     pub active_item_idx: RwSignal<Option<usize>>,
+    pub item_count: RwSignal<usize>,
 }
