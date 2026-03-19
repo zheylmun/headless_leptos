@@ -80,7 +80,7 @@ pub fn Checkbox(
             aria-disabled=disabled.to_string()
             on:click=handle_click
             on:keydown=handle_keydown
-            attr:data-checked=move || controllable.get().then_some("")
+            class:checked=move || controllable.get()
             attr:data-disabled=disabled.then_some("")
         >
             {children.map(|c| c())}

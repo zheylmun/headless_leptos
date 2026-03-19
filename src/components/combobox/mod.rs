@@ -261,8 +261,8 @@ pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
             role="option"
             aria-selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_a)).to_string()
             aria-disabled=disabled.to_string()
-            attr:data-selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b)).then_some("")
-            attr:data-active=move || is_active().then_some("")
+            class:selected=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b))
+            class:active=is_active
             attr:data-disabled=disabled.then_some("")
             on:click=handle_click
         >

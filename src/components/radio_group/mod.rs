@@ -153,8 +153,8 @@ pub fn RadioGroupOption<T: Clone + PartialEq + Send + Sync + 'static>(
             aria-describedby=move || describedby.get()
             aria-disabled=is_disabled.to_string()
             on:click=handle_click
-            attr:data-checked=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b)).then_some("")
-            attr:data-active=move || is_active().then_some("")
+            class:checked=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b))
+            class:active=is_active
             attr:data-disabled=is_disabled.then_some("")
         >
             {children()}
