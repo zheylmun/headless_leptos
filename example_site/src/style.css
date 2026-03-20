@@ -623,6 +623,13 @@ body {
     font-weight: 500;
 }
 
+.example-preview [role="tab"][data-disabled] {
+    color: var(--bp-line);
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: 0.5;
+}
+
 .example-preview [role="tabpanel"] {
     padding: 8px 0;
     color: var(--bp-muted);
