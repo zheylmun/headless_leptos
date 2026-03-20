@@ -22,7 +22,7 @@ pub fn FieldPage() -> impl IntoView {
         <div class="field-wrapper">
             <Field disabled=true>
                 <Label>"Email"</Label>
-                <input type="email" placeholder="you@example.com" />
+                <input type="email" placeholder="you@example.com" disabled />
                 <Description attr:class="field-description">
                     "This field is disabled."
                 </Description>

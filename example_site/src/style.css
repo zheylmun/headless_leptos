@@ -685,19 +685,22 @@ body {
     font-family: var(--font);
     cursor: pointer;
     transition: color 0.1s;
+    outline: none;
 }
 
 .example-preview [role="tab"]:hover {
     color: var(--bp-fg);
 }
 
-.example-preview [role="tab"][data-selected] {
+.example-preview [role="tab"][data-selected],
+.example-preview [role="tab"][aria-selected="true"] {
     color: var(--bp-fg);
     border-bottom-color: var(--bp-fg);
     font-weight: 500;
 }
 
-.example-preview [role="tab"][data-disabled] {
+.example-preview [role="tab"][data-disabled],
+.example-preview [role="tab"][aria-disabled="true"] {
     color: var(--bp-line);
     cursor: not-allowed;
     pointer-events: none;
@@ -963,9 +966,14 @@ body {
     margin-top: 4px;
 }
 
-.example-preview .field-wrapper [data-disabled] {
+.example-preview .field-wrapper input:disabled {
     opacity: 0.35;
-    pointer-events: none;
+    cursor: not-allowed;
+}
+
+.example-preview .field-wrapper [data-disabled] label,
+.example-preview .field-wrapper [data-disabled] .field-description {
+    opacity: 0.35;
 }
 
 /* Label & Description standalone */
