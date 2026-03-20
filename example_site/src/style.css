@@ -881,6 +881,11 @@ body {
     margin-top: 4px;
 }
 
+.example-preview .field-wrapper [data-disabled] {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
 /* Label & Description standalone */
 .example-preview .label-demo label {
     font-weight: 500;
@@ -911,6 +916,16 @@ body {
 .fade-leave { transition: opacity 0.2s ease, transform 0.2s ease; }
 .fade-leave-from { opacity: 1; transform: scale(1); }
 .fade-leave-to { opacity: 0; transform: scale(0.95); }
+
+.slide-enter { transition: opacity 0.3s ease, transform 0.3s ease; }
+.slide-enter-from { opacity: 0; transform: translateY(-12px); }
+.slide-enter-to { opacity: 1; transform: translateY(0); }
+.slide-leave { transition: opacity 0.2s ease, transform 0.2s ease; }
+.slide-leave-from { opacity: 1; transform: translateY(0); }
+.slide-leave-to { opacity: 0; transform: translateY(12px); }
+
+.fade-enter-slow { transition: opacity 0.8s ease, transform 0.8s ease; }
+.fade-leave-slow { transition: opacity 0.8s ease, transform 0.8s ease; }
 
 /* ── Utilities ── */
 .sr-only {

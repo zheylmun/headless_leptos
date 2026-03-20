@@ -10,8 +10,16 @@ view! {
     <Button on:click=move |_| count.update(|c| *c += 1)>
         "Clicked: " {move || count.get()}
     </Button>
-    <Button disabled=true>"Disabled"</Button>
+}"#);
+
+const TYPES_CODE: &str = highlight_rust!(r#"view! {
+    <Button r#type=ButtonType::Button>"Button"</Button>
     <Button r#type=ButtonType::Submit>"Submit"</Button>
+    <Button r#type=ButtonType::Reset>"Reset"</Button>
+}"#);
+
+const DISABLED_CODE: &str = highlight_rust!(r#"view! {
+    <Button disabled=true>"Disabled"</Button>
 }"#);
 
 #[component]
@@ -31,11 +39,27 @@ pub fn ButtonPage() -> impl IntoView {
                     >
                         "Clicked: " {move || count.get()}
                     </Button>
-                    <Button attr:class="hui-btn" disabled=true>
-                        "Disabled"
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title="Button Types" code=TYPES_CODE>
+                <div class="demo-row">
+                    <Button attr:class="hui-btn" r#type=ButtonType::Button>
+                        "Button"
                     </Button>
                     <Button attr:class="hui-btn" r#type=ButtonType::Submit>
                         "Submit"
+                    </Button>
+                    <Button attr:class="hui-btn" r#type=ButtonType::Reset>
+                        "Reset"
+                    </Button>
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title="Disabled" code=DISABLED_CODE>
+                <div class="demo-row">
+                    <Button attr:class="hui-btn" disabled=true>
+                        "Disabled"
                     </Button>
                 </div>
             </ExampleCard>

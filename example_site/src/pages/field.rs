@@ -12,6 +12,14 @@ const BASIC_CODE: &str = highlight_rust!(r#"view! {
     </Field>
 }"#);
 
+const DISABLED_CODE: &str = highlight_rust!(r#"view! {
+    <Field disabled=true>
+        <Label>"Email"</Label>
+        <input type="email" placeholder="you@example.com" />
+        <Description>"This field is disabled."</Description>
+    </Field>
+}"#);
+
 #[component]
 pub fn FieldPage() -> impl IntoView {
     view! {
@@ -26,6 +34,18 @@ pub fn FieldPage() -> impl IntoView {
                         <input type="email" placeholder="you@example.com" />
                         <Description attr:class="field-description">
                             "We'll never share your email."
+                        </Description>
+                    </Field>
+                </div>
+            </ExampleCard>
+
+            <ExampleCard title="Disabled Field" code=DISABLED_CODE>
+                <div class="field-wrapper">
+                    <Field disabled=true>
+                        <Label>"Email"</Label>
+                        <input type="email" placeholder="you@example.com" />
+                        <Description attr:class="field-description">
+                            "This field is disabled."
                         </Description>
                     </Field>
                 </div>
