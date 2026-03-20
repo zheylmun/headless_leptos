@@ -570,6 +570,30 @@ body {
     background: none !important;
 }
 
+.example-preview .menu-separator {
+    height: 1px;
+    background: var(--bp-line);
+    margin: 4px 0;
+}
+
+.example-preview .menu-item-danger [role="menuitem"] {
+    color: #b91c1c;
+}
+
+.example-preview .menu-item-danger [role="menuitem"]:hover,
+.example-preview .menu-item-danger [role="menuitem"].active {
+    background: rgba(185, 28, 28, 0.08);
+}
+
+[data-theme="dark"] .example-preview .menu-item-danger [role="menuitem"] {
+    color: #f87171;
+}
+
+[data-theme="dark"] .example-preview .menu-item-danger [role="menuitem"]:hover,
+[data-theme="dark"] .example-preview .menu-item-danger [role="menuitem"].active {
+    background: rgba(248, 113, 113, 0.1);
+}
+
 /* Tabs */
 .example-preview [role="tablist"] {
     display: flex;
