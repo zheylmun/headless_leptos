@@ -107,7 +107,7 @@ Multi-part components (e.g. `Listbox` + `ListboxButton` + `ListboxOptions` + `Li
 - Keyboard navigation follows [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
 - `data-*` attributes mirror state for CSS styling (`data-open`, `data-checked`, `data-selected`, `data-active`, `data-disabled`)
 
-## Future Work
+## Known Limitations
 
 ### Index-based registration ordering
 
@@ -116,13 +116,11 @@ Multi-part components (e.g. `Listbox` + `ListboxButton` + `ListboxOptions` + `Li
 - Conditional rendering (`Show`/`if`) can break index assignment
 - Mixing explicit `index` props with auto-indexing may cause collisions
 
-An alternative approach using explicit keys or IDs would be more robust but changes the API.
+For dynamic cases, use explicit `index` props to ensure correct ordering.
+
+## Future Work
 
 ### Form integration
 
 Native form submission support (hidden inputs, form data, `name`/`value` props) is not yet implemented for Checkbox, Switch, RadioGroup, Listbox, or Combobox.
-
-### `Controllable::set` semantics in controlled mode
-
-When externally controlled, `Controllable::set()` fires `on_change` but does not write internally (the parent owns the signal). If the parent ignores the callback, the UI stays in sync with the parent's signal. This is the correct controlled-component contract but is currently undocumented in the code.
 
