@@ -1,6 +1,7 @@
 mod context;
 
 use leptos::prelude::*;
+use wasm_bindgen::prelude::*;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use crate::primitives::context::expect_component_context;
@@ -13,6 +14,8 @@ use context::MenuContext;
 pub fn Menu(
     children: Children,
 ) -> impl IntoView {
+    type ClosureState = Option<Closure<dyn Fn(web_sys::Event)>>;
+
     let state = RwSignal::new(OpenClosedState::Closed);
     let button_id = StoredValue::new(generate_id("menu-button"));
     let items_id = StoredValue::new(generate_id("menu-items"));
@@ -37,8 +40,51 @@ pub fn Menu(
     };
     provide_context(ctx);
 
+    let container_ref = NodeRef::<leptos::html::Div>::new();
+
+    // Close menu on click outside
+    Effect::new(move |prev_closure: Option<ClosureState>| {
+        // Clean up previous listener
+        if let Some(Some(closure)) = &prev_closure
+            && let Some(window) = web_sys::window()
+        {
+            let _ = window.remove_event_listener_with_callback_and_bool(
+                "pointerdown",
+                closure.as_ref().unchecked_ref(),
+                true,
+            );
+        }
+
+        if state.get().is_closed() {
+            return None;
+        }
+
+        let container = container_ref.get();
+        let closure = Closure::wrap(Box::new(move |ev: web_sys::Event| {
+            let Some(target) = ev.target() else { return };
+            let Ok(target) = target.dyn_into::<web_sys::Node>() else { return };
+            if let Some(ref el) = container
+                && !el.contains(Some(&target))
+            {
+                state.set(OpenClosedState::Closed);
+                active_item_idx.set(None);
+            }
+        }) as Box<dyn Fn(web_sys::Event)>);
+
+        if let Some(window) = web_sys::window() {
+            let _ = window.add_event_listener_with_callback_and_bool(
+                "pointerdown",
+                closure.as_ref().unchecked_ref(),
+                true,
+            );
+        }
+
+        Some(closure)
+    });
+
     view! {
         <div
+            node_ref=container_ref
             attr:data-open=move || state.get().is_open().then_some("")
             attr:data-closed=move || state.get().is_closed().then_some("")
         >
