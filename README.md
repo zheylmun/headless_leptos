@@ -117,10 +117,6 @@ Currently `disabled` is a plain `bool` captured once at component creation. It s
 
 Infrastructure for typeahead was removed as dead code. A future implementation should allow users to type characters to jump to matching menu items or filter combobox options.
 
-### Transition via `transitionend` event
-
-The `Transition` component currently uses a configurable timeout (`duration_ms` prop) to determine when the leave transition ends. A more robust implementation would listen to the `transitionend` DOM event to automatically detect when the animation completes.
-
 ### Index-based registration ordering
 
 `Tab`, `TabPanel`, `RadioGroupOption`, and similar components auto-register their index at mount time based on insertion order. This means:
