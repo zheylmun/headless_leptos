@@ -1,5 +1,15 @@
 use leptos::prelude::*;
 
+/// State wrapper supporting both controlled and uncontrolled modes.
+///
+/// **Uncontrolled** (no external signal): owns an internal `ReadSignal`/`WriteSignal`
+/// pair. [`set`](Self::set) writes to the internal signal *and* fires `on_change`.
+///
+/// **Controlled** (external `Signal<T>` provided): the parent owns the signal.
+/// [`set`](Self::set) fires `on_change` but does **not** write internally — the
+/// parent is responsible for updating its signal in the callback. If the parent
+/// ignores the callback, the UI stays in sync with the parent's signal. This is
+/// the standard controlled-component contract.
 pub struct Controllable<T: Send + Sync + 'static> {
     read: Signal<T>,
     write: Option<WriteSignal<T>>,

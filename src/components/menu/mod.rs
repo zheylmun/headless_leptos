@@ -303,14 +303,15 @@ pub fn MenuItems(
 pub fn MenuItem(
     #[prop(optional)] disabled: bool,
     #[prop(optional, into)] on_select: Option<Callback<()>>,
-    /// Text value used for typeahead search. If omitted, the item won't
-    /// be reachable via keyboard typeahead.
+    /// Text value used for typeahead search. If omitted, the text content
+    /// of the rendered element is extracted from the DOM automatically.
     #[prop(optional)] text_value: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let ctx = expect_component_context::<MenuContext>("MenuItem", "Menu");
     let id = generate_id("menu-item");
 
+    let has_explicit_label = text_value.is_some();
     let my_index = {
         let idx = ctx.item_count.get_untracked();
         ctx.item_count.update(|c| *c += 1);
@@ -329,9 +330,26 @@ pub fn MenuItem(
         }
     };
 
+    let item_ref = NodeRef::<leptos::html::Div>::new();
+
+    // Auto-extract text content from DOM if no explicit text_value was provided
+    if !has_explicit_label {
+        item_ref.on_load(move |el| {
+            if let Some(text) = el.text_content() {
+                let text = text.trim().to_string();
+                ctx.item_labels.update(|labels| {
+                    if let Some(label) = labels.get_mut(my_index) {
+                        *label = text;
+                    }
+                });
+            }
+        });
+    }
+
     view! {
         <div
             id=id
+            node_ref=item_ref
             role="menuitem"
             tabindex="-1"
             aria-disabled=disabled.to_string()

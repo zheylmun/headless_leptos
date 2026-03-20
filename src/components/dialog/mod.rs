@@ -132,13 +132,14 @@ pub fn Dialog(
                     let _ = el.focus();
                 }
 
-                // Mark siblings inert (walk up to portal container)
-                if let Some(ref g) = *inert_guards.borrow()
+                // Mark siblings inert (walk up to portal container).
+                // Use a single borrow_mut to avoid RefCell double-borrow panic.
+                let mut guard_ref = inert_guards.borrow_mut();
+                if let Some(ref mut g) = *guard_ref
                     && g.1.is_none()
                     && let Some(portal_container) = container_el.parent_element()
                 {
-                    let inert = InertGuard::new(&[portal_container]);
-                    inert_guards.borrow_mut().as_mut().unwrap().1 = Some(inert);
+                    g.1 = Some(InertGuard::new(&[portal_container]));
                 }
             });
 
