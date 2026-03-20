@@ -1,6 +1,7 @@
 mod context;
 
 use leptos::prelude::*;
+use wasm_bindgen::prelude::*;
 use crate::primitives::controllable::Controllable;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
@@ -17,6 +18,8 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional)] disabled: bool,
     children: Children,
 ) -> impl IntoView {
+    type ClosureState = Option<Closure<dyn Fn(web_sys::Event)>>;
+
     let state = RwSignal::new(OpenClosedState::Closed);
     let button_id = StoredValue::new(generate_id("listbox-button"));
     let options_id = StoredValue::new(generate_id("listbox-options"));
@@ -65,8 +68,50 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
     };
     provide_context(sel_ctx);
 
+    let container_ref = NodeRef::<leptos::html::Div>::new();
+
+    // Close listbox on click outside
+    Effect::new(move |prev_closure: Option<ClosureState>| {
+        if let Some(Some(closure)) = &prev_closure
+            && let Some(window) = web_sys::window()
+        {
+            let _ = window.remove_event_listener_with_callback_and_bool(
+                "pointerdown",
+                closure.as_ref().unchecked_ref(),
+                true,
+            );
+        }
+
+        if state.get().is_closed() {
+            return None;
+        }
+
+        let container = container_ref.get();
+        let closure = Closure::wrap(Box::new(move |ev: web_sys::Event| {
+            let Some(target) = ev.target() else { return };
+            let Ok(target) = target.dyn_into::<web_sys::Node>() else { return };
+            if let Some(ref el) = container
+                && !el.contains(Some(&target))
+            {
+                state.set(OpenClosedState::Closed);
+                active_option_idx.set(None);
+            }
+        }) as Box<dyn Fn(web_sys::Event)>);
+
+        if let Some(window) = web_sys::window() {
+            let _ = window.add_event_listener_with_callback_and_bool(
+                "pointerdown",
+                closure.as_ref().unchecked_ref(),
+                true,
+            );
+        }
+
+        Some(closure)
+    });
+
     view! {
         <div
+            node_ref=container_ref
             attr:data-open=move || state.get().is_open().then_some("")
             attr:data-closed=move || state.get().is_closed().then_some("")
             attr:data-disabled=disabled.then_some("")
