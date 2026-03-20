@@ -42,12 +42,13 @@ fn apply_theme(mode: ThemeMode) {
         .and_then(|w| w.document())
         .and_then(|d| d.document_element())
     {
-        let _ = el.set_attribute(
-            "data-theme",
-            match mode {
-                ThemeMode::Light => "light",
-                ThemeMode::Dark => "dark",
-            },
-        );
+        match mode {
+            ThemeMode::Light => {
+                let _ = el.remove_attribute("data-theme");
+            }
+            ThemeMode::Dark => {
+                let _ = el.set_attribute("data-theme", "dark");
+            }
+        }
     }
 }

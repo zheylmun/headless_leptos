@@ -8,7 +8,10 @@ pub fn Header() -> impl IntoView {
 
     view! {
         <header class="site-header">
-            <span class="header-title">"Headless Leptos"</span>
+            <span class="header-brand">
+                <img src="/logo.svg" alt="" class="header-icon" />
+                <span class="header-title">"Headless Leptos"</span>
+            </span>
             <button class="theme-toggle" on:click=move |_| toggle_theme()>
                 {move || match theme.get() {
                     ThemeMode::Dark => "Light",

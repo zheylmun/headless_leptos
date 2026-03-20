@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <g id="Layer1">
+        <g transform="matrix(1.06236,0,0,1.06401,-1.49654,-1.53631)">
+            <clipPath id="_clip1">
+                <ellipse cx="12.704" cy="12.722" rx="11.296" ry="11.278"/>
+            </clipPath>
+            <g clip-path="url(#_clip1)">
+                <g transform="matrix(0.941304,-0,-0,0.939838,1.4087,1.44388)">
+                    <use xlink:href="#_Image2" x="0" y="0" width="24px" height="24px"/>
+                </g>
+            </g>
+            <clipPath id="_clip3">
+                <ellipse cx="12.704" cy="12.722" rx="11.296" ry="11.278"/>
+            </clipPath>
+            <g clip-path="url(#_clip3)">
+                <g transform="matrix(0.941304,0,0,0.939838,1.4087,1.44388)">
+                    <path d="M3.564,22.581C3.564,22.581 3.599,22.538 3.682,22.476C8.595,18.787 11.16,15.685 12,13.464C14.221,7.59 15.027,6.24 17.374,4.439" style="fill:none;stroke:rgb(28,26,23);stroke-width:1.5px;"/>
+                </g>
+                <g transform="matrix(0.981227,0,0,0.968042,0.665842,1.22063)">
+                    <ellipse cx="12.269" cy="11.881" rx="5.756" ry="5.825" style="fill:rgb(184,88,42);stroke:rgb(28,26,23);stroke-width:0.97px;"/>
+                </g>
+            </g>
+        </g>
+        <g transform="matrix(1.14329,0,0,1.02346,0.539129,-1.61385)">
+            <ellipse cx="2.991" cy="11.836" rx="1.312" ry="1.466" style="fill:rgb(184,88,42);stroke:rgb(28,26,23);stroke-width:0.92px;"/>
+        </g>
+        <path d="M9.973,6.284C7.587,6.515 3.876,6.591 0.944,10.121" style="fill:none;stroke:rgb(28,26,23);stroke-width:1px;"/>
+    </g>
+    <defs>
+        <image id="_Image2" width="24px" height="24px" xlink:href="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAYABgDAREAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAP/xAAVEAEBAAAAAAAAAAAAAAAAAAAAAf/EABUBAQEAAAAAAAAAAAAAAAAAAAAE/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AolUAAAAAAFAB/9k="/>
+    </defs>
+</svg>
