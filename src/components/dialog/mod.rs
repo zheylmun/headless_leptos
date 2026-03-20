@@ -1,14 +1,26 @@
 mod context;
 
+use std::cell::RefCell;
+use std::rc::Rc;
 use leptos::prelude::*;
 use leptos::portal::Portal;
+use send_wrapper::SendWrapper;
+use wasm_bindgen::JsCast;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use crate::primitives::open_closed::OpenClosedState;
+use crate::primitives::focus::{focus_in, FocusDirection, FocusResult};
+use crate::primitives::scroll_lock::lock_scroll;
+use crate::primitives::inert::InertGuard;
 use crate::components::label::LabelContext;
 use crate::components::description::DescriptionContext;
 use crate::primitives::context::expect_component_context;
 use context::DialogContext;
+
+type Guards = (
+    crate::primitives::scroll_lock::ScrollLockGuard,
+    Option<InertGuard>,
+);
 
 #[component]
 pub fn Dialog(
@@ -46,23 +58,90 @@ pub fn Dialog(
         on_close.run(false);
     };
 
+    let dialog_ref = NodeRef::<leptos::html::Div>::new();
+
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
-        if let Some(Key::Escape) = Key::from_event(&ev) {
-            ev.prevent_default();
-            ev.stop_propagation();
-            close();
+        match Key::from_event(&ev) {
+            Some(Key::Escape) => {
+                ev.prevent_default();
+                ev.stop_propagation();
+                close();
+            }
+            Some(Key::Tab) => {
+                ev.prevent_default();
+                if let Some(container) = dialog_ref.get() {
+                    let container_el: &web_sys::Element = container.as_ref();
+                    if ev.shift_key() {
+                        let result = focus_in(container_el, FocusDirection::Previous);
+                        if matches!(result, FocusResult::Underflow | FocusResult::Error) {
+                            focus_in(container_el, FocusDirection::Last);
+                        }
+                    } else {
+                        let result = focus_in(container_el, FocusDirection::Next);
+                        if matches!(result, FocusResult::Overflow | FocusResult::Error) {
+                            focus_in(container_el, FocusDirection::First);
+                        }
+                    }
+                }
+            }
+            _ => {}
         }
     };
 
     let describedby = desc_ctx.describedby();
 
-    let dialog_ref = NodeRef::<leptos::html::Div>::new();
+    // Guards and focus restoration state, shared between render closure and on_cleanup.
+    // SendWrapper is needed because Rc<RefCell<...>> is !Send, but Leptos render
+    // closures and on_cleanup require Send.
+    let guards = SendWrapper::new(Rc::new(RefCell::new(Option::<Guards>::None)));
+    let previous_focus =
+        SendWrapper::new(Rc::new(RefCell::new(Option::<web_sys::HtmlElement>::None)));
+
+    let cleanup_guards = guards.clone();
+    let cleanup_focus = previous_focus.clone();
+    on_cleanup(move || {
+        cleanup_guards.borrow_mut().take();
+        if let Some(el) = cleanup_focus.borrow_mut().take() {
+            let _ = el.focus();
+        }
+    });
 
     move || {
         if state.get().is_open() {
+            // Save active element for focus restoration
+            if previous_focus.borrow().is_none() {
+                let active = web_sys::window()
+                    .and_then(|w| w.document())
+                    .and_then(|d| d.active_element())
+                    .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok());
+                *previous_focus.borrow_mut() = active;
+            }
+
+            // Lock scroll and prepare guards (InertGuard added after mount)
+            if guards.borrow().is_none() {
+                let scroll_guard = lock_scroll();
+                *guards.borrow_mut() = Some((scroll_guard, None));
+            }
+
+            // Set up initial focus and inert guard after element mounts
+            let inert_guards = guards.clone();
             dialog_ref.on_load(move |el| {
-                let _ = el.focus();
+                // Initial focus: try first focusable child, fall back to container
+                let container_el: &web_sys::Element = el.as_ref();
+                if focus_in(container_el, FocusDirection::First) != FocusResult::Success {
+                    let _ = el.focus();
+                }
+
+                // Mark siblings inert (walk up to portal container)
+                if let Some(ref g) = *inert_guards.borrow()
+                    && g.1.is_none()
+                    && let Some(portal_container) = container_el.parent_element()
+                {
+                    let inert = InertGuard::new(&[portal_container]);
+                    inert_guards.borrow_mut().as_mut().unwrap().1 = Some(inert);
+                }
             });
+
             let children = children.clone();
             Some(view! {
                 <Portal>
@@ -83,6 +162,14 @@ pub fn Dialog(
                 </Portal>
             })
         } else {
+            // Drop guards (restores scroll, un-inerts siblings)
+            guards.borrow_mut().take();
+
+            // Restore focus to previously active element
+            if let Some(el) = previous_focus.borrow_mut().take() {
+                let _ = el.focus();
+            }
+
             None
         }
     }

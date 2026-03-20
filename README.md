@@ -113,10 +113,6 @@ Multi-part components (e.g. `Listbox` + `ListboxButton` + `ListboxOptions` + `Li
 
 Currently `disabled` is a plain `bool` captured once at component creation. It should accept `MaybeProp<bool>` (or equivalent) so that dynamically-computed disabled states update reactively. This affects Listbox, Combobox, RadioGroup, Checkbox, Switch, and their child components that propagate `disabled` through context.
 
-### Focus trap for Dialog
-
-The Dialog component does not yet implement focus trapping or outside-click-to-close. The primitives exist (`focus.rs` with `FocusTrapFeatures`, `outside_click.rs`, `inert.rs`, `scroll_lock.rs`) but are not wired into the Dialog component.
-
 ### Typeahead search for Menu and Combobox
 
 Infrastructure for typeahead was removed as dead code. A future implementation should allow users to type characters to jump to matching menu items or filter combobox options.
