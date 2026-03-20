@@ -22,6 +22,7 @@ pub fn Menu(
     let item_count = RwSignal::new(0usize);
 
     let item_callbacks = StoredValue::new(Vec::<Option<Callback<()>>>::new());
+    let disabled_items: RwSignal<Vec<bool>> = RwSignal::new(Vec::new());
 
     let ctx = MenuContext {
         state,
@@ -32,6 +33,7 @@ pub fn Menu(
         active_item_idx,
         item_count,
         item_callbacks,
+        disabled_items,
     };
     provide_context(ctx);
 
@@ -64,7 +66,7 @@ pub fn MenuButton(
             Some(Key::Enter | Key::Space | Key::ArrowDown) => {
                 ev.prevent_default();
                 ctx.state.set(OpenClosedState::Open);
-                ctx.active_item_idx.set(Some(0));
+                ctx.active_item_idx.set(ctx.first_enabled());
                 let items_ref = ctx.items_ref;
                 request_animation_frame(move || {
                     if let Some(el) = items_ref.get() {
@@ -75,10 +77,7 @@ pub fn MenuButton(
             Some(Key::ArrowUp) => {
                 ev.prevent_default();
                 ctx.state.set(OpenClosedState::Open);
-                let count = ctx.item_count.get();
-                if count > 0 {
-                    ctx.active_item_idx.set(Some(count - 1));
-                }
+                ctx.active_item_idx.set(ctx.last_enabled());
                 let items_ref = ctx.items_ref;
                 request_animation_frame(move || {
                     if let Some(el) = items_ref.get() {
@@ -121,36 +120,24 @@ pub fn MenuItems(
     let button_id = ctx.button_id.get_value();
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
-        let count = ctx.item_count.get();
         match Key::from_event(&ev) {
             Some(Key::ArrowDown) => {
                 ev.prevent_default();
-                if count > 0 {
-                    ctx.active_item_idx.update(|idx| {
-                        *idx = Some(idx.map_or(0, |i| (i + 1) % count));
-                    });
-                }
+                let current = ctx.active_item_idx.get();
+                ctx.active_item_idx.set(ctx.next_enabled(current, true));
             }
             Some(Key::ArrowUp) => {
                 ev.prevent_default();
-                if count > 0 {
-                    ctx.active_item_idx.update(|idx| {
-                        *idx = Some(match *idx {
-                            Some(i) if i > 0 => i - 1,
-                            _ => count - 1,
-                        });
-                    });
-                }
+                let current = ctx.active_item_idx.get();
+                ctx.active_item_idx.set(ctx.next_enabled(current, false));
             }
             Some(Key::Home) => {
                 ev.prevent_default();
-                ctx.active_item_idx.set(Some(0));
+                ctx.active_item_idx.set(ctx.first_enabled());
             }
             Some(Key::End) => {
                 ev.prevent_default();
-                if count > 0 {
-                    ctx.active_item_idx.set(Some(count - 1));
-                }
+                ctx.active_item_idx.set(ctx.last_enabled());
             }
             Some(Key::Enter | Key::Space) => {
                 ev.prevent_default();
@@ -221,6 +208,7 @@ pub fn MenuItem(
         let idx = ctx.item_count.get_untracked();
         ctx.item_count.update(|c| *c += 1);
         ctx.item_callbacks.update_value(|cbs| cbs.push(on_select));
+        ctx.disabled_items.update(|d| d.push(disabled));
         idx
     };
 

@@ -11,10 +11,17 @@ pub(crate) struct MenuContext {
     pub active_item_idx: RwSignal<Option<usize>>,
     pub item_count: RwSignal<usize>,
     pub item_callbacks: StoredValue<Vec<Option<Callback<()>>>>,
+    pub disabled_items: RwSignal<Vec<bool>>,
 }
 
 impl MenuContext {
     pub fn activate_item(&self, idx: usize) {
+        let is_disabled = self
+            .disabled_items
+            .with(|d| d.get(idx).copied().unwrap_or(false));
+        if is_disabled {
+            return;
+        }
         self.item_callbacks.with_value(|cbs| {
             if let Some(Some(cb)) = cbs.get(idx) {
                 cb.run(());
@@ -25,5 +32,58 @@ impl MenuContext {
         if let Some(btn) = self.button_ref.get() {
             let _ = btn.focus();
         }
+    }
+
+    /// Returns the next enabled item index in the given direction, or None.
+    pub fn next_enabled(&self, from: Option<usize>, forward: bool) -> Option<usize> {
+        let count = self.item_count.get();
+        if count == 0 {
+            return None;
+        }
+        self.disabled_items.with(|disabled| {
+            let start = match from {
+                Some(i) => {
+                    if forward {
+                        (i + 1) % count
+                    } else if i > 0 {
+                        i - 1
+                    } else {
+                        count - 1
+                    }
+                }
+                None => {
+                    if forward {
+                        0
+                    } else {
+                        count - 1
+                    }
+                }
+            };
+            for offset in 0..count {
+                let idx = if forward {
+                    (start + offset) % count
+                } else {
+                    (start + count - offset) % count
+                };
+                if !disabled.get(idx).copied().unwrap_or(false) {
+                    return Some(idx);
+                }
+            }
+            None
+        })
+    }
+
+    pub fn first_enabled(&self) -> Option<usize> {
+        self.disabled_items.with(|disabled| {
+            (0..self.item_count.get()).find(|&i| !disabled.get(i).copied().unwrap_or(false))
+        })
+    }
+
+    pub fn last_enabled(&self) -> Option<usize> {
+        self.disabled_items.with(|disabled| {
+            (0..self.item_count.get())
+                .rev()
+                .find(|&i| !disabled.get(i).copied().unwrap_or(false))
+        })
     }
 }
