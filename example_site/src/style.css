@@ -442,6 +442,25 @@ body {
     line-height: 1;
 }
 
+.example-preview .checkbox-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.example-preview .checkbox-field label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--bp-fg);
+    cursor: pointer;
+}
+
+.example-preview .checkbox-field p {
+    font-size: 0.78rem;
+    color: var(--bp-muted);
+    margin-top: 2px;
+}
+
 /* Switch */
 .example-preview [role="switch"] {
     appearance: none;

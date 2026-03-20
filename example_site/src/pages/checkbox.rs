@@ -26,14 +26,15 @@ pub fn CheckboxPage() -> impl IntoView {
     "#);
 
     let (label_code, label_demo) = view_and_code!(r#"
-        <div class="demo-row">
+        <div class="checkbox-field">
             <Checkbox
                 checked=label_checked_signal
                 on_change=Callback::new(move |v| label_checked.set(v))
-            >
+            />
+            <div>
                 <Label>"Subscribe to newsletter"</Label>
                 <Description>"We'll send you updates about new features."</Description>
-            </Checkbox>
+            </div>
         </div>
         <p class="status-text mt-sm">
             "Subscribed: " {move || label_checked.get().to_string()}
@@ -52,10 +53,9 @@ pub fn CheckboxPage() -> impl IntoView {
     "#);
 
     let (indeterminate_code, indeterminate_demo) = view_and_code!(r#"
-        <div class="demo-row">
-            <Checkbox indeterminate=true>
-                <Label>"Select all"</Label>
-            </Checkbox>
+        <div class="checkbox-field">
+            <Checkbox indeterminate=true />
+            <Label>"Select all"</Label>
         </div>
         <p class="status-text mt-sm">
             "Shows the mixed/indeterminate state (aria-checked=\"mixed\")."
