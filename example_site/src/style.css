@@ -370,6 +370,28 @@ body {
     pointer-events: none;
 }
 
+.example-preview .hui-btn[type="submit"] {
+    background: transparent;
+    color: var(--bp-fg);
+    border: 1.5px solid var(--bp-fg);
+}
+
+.example-preview .hui-btn[type="submit"]:hover {
+    background: var(--bp-fill);
+}
+
+.example-preview .hui-btn[type="reset"] {
+    background: transparent;
+    color: var(--bp-muted);
+    border: 1.5px solid var(--bp-line);
+}
+
+.example-preview .hui-btn[type="reset"]:hover {
+    color: var(--bp-fg);
+    border-color: var(--bp-muted);
+    background: transparent;
+}
+
 /* Checkbox */
 .example-preview [role="checkbox"] {
     appearance: none;
@@ -456,6 +478,25 @@ body {
 .example-preview [role="switch"][aria-checked="true"]::after,
 .example-preview [role="switch"].checked::after {
     transform: translateX(20px);
+}
+
+.example-preview .switch-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.example-preview .switch-field label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--bp-fg);
+    cursor: pointer;
+}
+
+.example-preview .switch-field p {
+    font-size: 0.78rem;
+    color: var(--bp-muted);
+    margin-top: 2px;
 }
 
 /* Disclosure */
