@@ -66,7 +66,7 @@ pub fn view_and_code(input: TokenStream) -> TokenStream {
     });
 
     TokenStream::from(quote! {
-        (#html, view! { #view_tokens })
+        (#html, move || view! { #view_tokens })
     })
 }
 

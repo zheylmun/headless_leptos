@@ -606,6 +606,7 @@ body {
     padding: 4px;
     min-width: 180px;
     z-index: 50;
+    outline: none;
 }
 
 .example-preview [role="menuitem"] {

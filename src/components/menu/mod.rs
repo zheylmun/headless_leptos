@@ -222,6 +222,11 @@ pub fn MenuItems(
 
     move || {
         if ctx.state.get().is_open() {
+            // Reset item registration so indices are correct on each re-render
+            ctx.item_count.set(0);
+            ctx.item_callbacks.update_value(Vec::clear);
+            ctx.disabled_items.update(Vec::clear);
+
             Some(view! {
                 <div
                     id=items_id.clone()
