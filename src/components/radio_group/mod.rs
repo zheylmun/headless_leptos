@@ -14,7 +14,7 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional, into)] value: Option<Signal<Option<T>>>,
     #[prop(optional)] default_value: Option<T>,
     #[prop(optional)] on_change: Option<Callback<Option<T>>>,
-    #[prop(optional)] disabled: bool,
+    #[prop(optional, into)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     let selection = Controllable::new(value, default_value, on_change);
@@ -56,7 +56,7 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
     let describedby = desc_ctx.describedby();
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
-        if disabled {
+        if disabled.get() {
             return;
         }
         let count = option_count.get();
@@ -91,7 +91,7 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
             aria-labelledby=move || labelledby.get()
             aria-describedby=move || describedby.get()
             on:keydown=handle_keydown
-            attr:data-disabled=disabled.then_some("")
+            attr:data-disabled=move || disabled.get().then_some("")
         >
             {children()}
         </div>
@@ -134,10 +134,10 @@ pub fn RadioGroupOption<T: Clone + PartialEq + Send + Sync + 'static>(
     let labelledby = label_ctx.labelledby();
     let describedby = desc_ctx.describedby();
 
-    let is_disabled = disabled || ctx.disabled;
+    let is_disabled = move || disabled || ctx.disabled.get();
 
     let handle_click = move |_: web_sys::MouseEvent| {
-        if !is_disabled {
+        if !is_disabled() {
             ctx.active_idx.set(my_index);
             ctx.on_confirm.run(());
         }
@@ -147,15 +147,15 @@ pub fn RadioGroupOption<T: Clone + PartialEq + Send + Sync + 'static>(
         <div
             id=id
             role="radio"
-            tabindex=move || if is_active() && !is_disabled { "0" } else { "-1" }
+            tabindex=move || if is_active() && !is_disabled() { "0" } else { "-1" }
             aria-checked=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_a)).to_string()
             aria-labelledby=move || labelledby.get()
             aria-describedby=move || describedby.get()
-            aria-disabled=is_disabled.to_string()
+            aria-disabled=move || is_disabled().to_string()
             on:click=handle_click
             class:checked=move || sel_ctx.selection.with(|s| s.as_ref() == Some(&value_b))
             class:active=is_active
-            attr:data-disabled=is_disabled.then_some("")
+            attr:data-disabled=move || is_disabled().then_some("")
         >
             {children()}
         </div>

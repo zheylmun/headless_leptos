@@ -11,7 +11,7 @@ pub(crate) struct ListboxContext {
     pub options_ref: NodeRef<leptos::html::Div>,
     pub active_option_idx: RwSignal<Option<usize>>,
     pub option_count: RwSignal<usize>,
-    pub disabled: bool,
+    pub disabled: Signal<bool>,
     pub on_confirm: Callback<()>,
 }
 

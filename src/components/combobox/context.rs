@@ -16,7 +16,7 @@ pub(crate) struct ComboboxContext {
     pub disabled_options: RwSignal<Vec<bool>>,
     pub visible_indices: Memo<Vec<usize>>,
     pub query: RwSignal<String>,
-    pub disabled: bool,
+    pub disabled: Signal<bool>,
     pub on_confirm: Callback<()>,
 }
 

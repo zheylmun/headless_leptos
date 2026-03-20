@@ -18,7 +18,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional, into)] value: Option<Signal<Option<T>>>,
     #[prop(optional)] default_value: Option<T>,
     #[prop(optional)] on_change: Option<Callback<Option<T>>>,
-    #[prop(optional)] disabled: bool,
+    #[prop(optional, into)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     type ClickClosure = Rc<RefCell<Option<Closure<dyn Fn(web_sys::Event)>>>>;
@@ -190,7 +190,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
             node_ref=container_ref
             attr:data-open=move || state.get().is_open().then_some("")
             attr:data-closed=move || state.get().is_closed().then_some("")
-            attr:data-disabled=disabled.then_some("")
+            attr:data-disabled=move || disabled.get().then_some("")
         >
             {children()}
         </div>
@@ -215,7 +215,7 @@ pub fn ComboboxInput(
     };
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
-        if ctx.disabled {
+        if ctx.disabled.get() {
             return;
         }
         match Key::from_event(&ev) {
@@ -289,12 +289,12 @@ pub fn ComboboxInput(
             aria-expanded=move || ctx.state.get().is_open().to_string()
             aria-controls=options_id
             aria-labelledby=move || labelledby.get()
-            disabled=ctx.disabled
+            disabled=move || ctx.disabled.get()
             on:input=handle_input
             on:keydown=handle_keydown
             attr:data-open=move || ctx.state.get().is_open().then_some("")
             attr:data-closed=move || ctx.state.get().is_closed().then_some("")
-            attr:data-disabled=ctx.disabled.then_some("")
+            attr:data-disabled=move || ctx.disabled.get().then_some("")
         />
         {children.map(|c| c())}
     }
@@ -307,7 +307,7 @@ pub fn ComboboxButton(
     let ctx = expect_component_context::<ComboboxContext>("ComboboxButton", "Combobox");
 
     let toggle = move |_: web_sys::MouseEvent| {
-        if !ctx.disabled {
+        if !ctx.disabled.get() {
             ctx.state.update(|s| *s = s.toggle());
             if let Some(input) = ctx.input_ref.get() {
                 let _ = input.focus();
@@ -324,7 +324,7 @@ pub fn ComboboxButton(
             tabindex="-1"
             aria-haspopup="listbox"
             aria-expanded=move || ctx.state.get().is_open().to_string()
-            disabled=ctx.disabled
+            disabled=move || ctx.disabled.get()
             on:click=toggle
             attr:data-open=move || ctx.state.get().is_open().then_some("")
             attr:data-closed=move || ctx.state.get().is_closed().then_some("")

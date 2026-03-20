@@ -18,7 +18,7 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional, into)] value: Option<Signal<Option<T>>>,
     #[prop(optional)] default_value: Option<T>,
     #[prop(optional)] on_change: Option<Callback<Option<T>>>,
-    #[prop(optional)] disabled: bool,
+    #[prop(optional, into)] disabled: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     type ClickClosure = Rc<RefCell<Option<Closure<dyn Fn(web_sys::Event)>>>>;
@@ -132,7 +132,7 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
             node_ref=container_ref
             attr:data-open=move || state.get().is_open().then_some("")
             attr:data-closed=move || state.get().is_closed().then_some("")
-            attr:data-disabled=disabled.then_some("")
+            attr:data-disabled=move || disabled.get().then_some("")
         >
             {children()}
         </div>
@@ -146,13 +146,13 @@ pub fn ListboxButton(
     let ctx = expect_component_context::<ListboxContext>("ListboxButton", "Listbox");
 
     let toggle = move |_: web_sys::MouseEvent| {
-        if !ctx.disabled {
+        if !ctx.disabled.get() {
             ctx.state.update(|s| *s = s.toggle());
         }
     };
 
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
-        if ctx.disabled {
+        if ctx.disabled.get() {
             return;
         }
         let is_open = ctx.state.get().is_open();
@@ -226,12 +226,12 @@ pub fn ListboxButton(
             aria-expanded=move || ctx.state.get().is_open().to_string()
             aria-controls=options_id
             aria-labelledby=move || labelledby.get()
-            disabled=ctx.disabled
+            disabled=move || ctx.disabled.get()
             on:click=toggle
             on:keydown=handle_keydown
             attr:data-open=move || ctx.state.get().is_open().then_some("")
             attr:data-closed=move || ctx.state.get().is_closed().then_some("")
-            attr:data-disabled=ctx.disabled.then_some("")
+            attr:data-disabled=move || ctx.disabled.get().then_some("")
         >
             {children()}
         </button>
