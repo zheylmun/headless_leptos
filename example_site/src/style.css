@@ -669,6 +669,28 @@ body {
     content: "\2713\00a0";
 }
 
+.example-preview [role="option"][data-disabled],
+.example-preview [role="option"][aria-disabled="true"] {
+    color: var(--bp-line);
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.example-preview .listbox-trigger[data-disabled] {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.example-preview .listbox-wrapper label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--bp-fg);
+}
+
 .example-preview .listbox-wrapper,
 .example-preview .combobox-wrapper {
     position: relative;
