@@ -9,7 +9,7 @@ use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use crate::primitives::context::expect_component_context;
 use crate::primitives::open_closed::OpenClosedState;
-use crate::primitives::timing::request_animation_frame;
+use crate::primitives::timing::{request_animation_frame, set_timeout};
 use context::MenuContext;
 
 
@@ -29,6 +29,7 @@ pub fn Menu(
 
     let item_callbacks = StoredValue::new(Vec::<Option<Callback<()>>>::new());
     let disabled_items: RwSignal<Vec<bool>> = RwSignal::new(Vec::new());
+    let item_labels: RwSignal<Vec<String>> = RwSignal::new(Vec::new());
 
     let ctx = MenuContext {
         state,
@@ -40,6 +41,7 @@ pub fn Menu(
         item_count,
         item_callbacks,
         disabled_items,
+        item_labels,
     };
     provide_context(ctx);
 
@@ -183,6 +185,9 @@ pub fn MenuItems(
     let items_id = ctx.items_id.get_value();
     let button_id = ctx.button_id.get_value();
 
+    // Typeahead search state
+    let typeahead_buffer = RwSignal::new(String::new());
+
     let handle_keydown = move |ev: web_sys::KeyboardEvent| {
         match Key::from_event(&ev) {
             Some(Key::ArrowDown) => {
@@ -222,6 +227,35 @@ pub fn MenuItems(
                 ctx.state.set(OpenClosedState::Closed);
                 ctx.active_item_idx.set(None);
             }
+            None => {
+                // Printable character — typeahead search
+                let key = ev.key();
+                if key.chars().count() == 1 {
+                    typeahead_buffer.update(|buf| buf.push_str(&key));
+                    let query = typeahead_buffer.get().to_lowercase();
+                    let matched = ctx.item_labels.with(|labels| {
+                        ctx.disabled_items.with(|disabled| {
+                            labels
+                                .iter()
+                                .enumerate()
+                                .find(|(i, label)| {
+                                    !disabled.get(*i).copied().unwrap_or(false)
+                                        && label.to_lowercase().starts_with(&query)
+                                })
+                                .map(|(i, _)| i)
+                        })
+                    });
+                    if let Some(idx) = matched {
+                        ctx.active_item_idx.set(Some(idx));
+                    }
+
+                    // Schedule buffer clear after 350ms of inactivity
+                    set_timeout(
+                        move || typeahead_buffer.set(String::new()),
+                        std::time::Duration::from_millis(350),
+                    );
+                }
+            }
             _ => {}
         }
     };
@@ -244,6 +278,7 @@ pub fn MenuItems(
             ctx.item_count.set(0);
             ctx.item_callbacks.update_value(Vec::clear);
             ctx.disabled_items.update(Vec::clear);
+            ctx.item_labels.update(Vec::clear);
 
             Some(view! {
                 <div
@@ -268,6 +303,9 @@ pub fn MenuItems(
 pub fn MenuItem(
     #[prop(optional)] disabled: bool,
     #[prop(optional, into)] on_select: Option<Callback<()>>,
+    /// Text value used for typeahead search. If omitted, the item won't
+    /// be reachable via keyboard typeahead.
+    #[prop(optional)] text_value: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let ctx = expect_component_context::<MenuContext>("MenuItem", "Menu");
@@ -278,6 +316,8 @@ pub fn MenuItem(
         ctx.item_count.update(|c| *c += 1);
         ctx.item_callbacks.update_value(|cbs| cbs.push(on_select));
         ctx.disabled_items.update(|d| d.push(disabled));
+        ctx.item_labels
+            .update(|labels| labels.push(text_value.unwrap_or_default()));
         idx
     };
 

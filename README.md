@@ -109,10 +109,6 @@ Multi-part components (e.g. `Listbox` + `ListboxButton` + `ListboxOptions` + `Li
 
 ## Future Work
 
-### Typeahead search for Menu and Combobox
-
-Infrastructure for typeahead was removed as dead code. A future implementation should allow users to type characters to jump to matching menu items or filter combobox options.
-
 ### Index-based registration ordering
 
 `Tab`, `TabPanel`, `RadioGroupOption`, and similar components auto-register their index at mount time based on insertion order. This means:

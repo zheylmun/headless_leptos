@@ -12,6 +12,7 @@ pub(crate) struct MenuContext {
     pub item_count: RwSignal<usize>,
     pub item_callbacks: StoredValue<Vec<Option<Callback<()>>>>,
     pub disabled_items: RwSignal<Vec<bool>>,
+    pub item_labels: RwSignal<Vec<String>>,
 }
 
 impl MenuContext {
