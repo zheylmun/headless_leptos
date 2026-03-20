@@ -1,3 +1,5 @@
+use leptos::prelude::on_cleanup;
+use send_wrapper::SendWrapper;
 use wasm_bindgen::prelude::*;
 use web_sys::EventTarget;
 
@@ -10,8 +12,12 @@ pub fn use_event_listener(
     let _ = target
         .add_event_listener_with_callback(event_name, closure.as_ref().unchecked_ref());
 
-    // Leak the closure to prevent deallocation while the listener is active.
-    // The listener is cleaned up when the target element is removed from the DOM.
-    // TODO(phase3): Implement proper cleanup using Owner disposal tracking.
-    closure.forget();
+    let target = SendWrapper::new(target.clone());
+    let closure = SendWrapper::new(closure);
+    on_cleanup(move || {
+        let _ = target.remove_event_listener_with_callback(
+            event_name,
+            closure.as_ref().unchecked_ref(),
+        );
+    });
 }

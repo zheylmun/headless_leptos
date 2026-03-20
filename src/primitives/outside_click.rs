@@ -1,3 +1,5 @@
+use leptos::prelude::on_cleanup;
+use send_wrapper::SendWrapper;
 use wasm_bindgen::prelude::*;
 
 pub fn use_outside_click(
@@ -25,39 +27,43 @@ pub fn use_outside_click(
         }
     }) as Box<dyn Fn(web_sys::Event)>);
 
+    let on_focus_out = Closure::wrap(Box::new(move |ev: web_sys::Event| {
+        let Some(window) = web_sys::window() else { return };
+        let Some(document) = window.document() else { return };
+
+        if let Some(active) = document.active_element() {
+            let active_node: &web_sys::Node = active.as_ref();
+            let is_inside = containers.iter().any(|c| c.contains(Some(active_node)));
+            if !is_inside {
+                handler(ev);
+            }
+        }
+    }) as Box<dyn Fn(web_sys::Event)>);
+
     if let Some(window) = web_sys::window() {
         let _ = window.add_event_listener_with_callback_and_bool(
             "pointerdown",
             on_pointer_down.as_ref().unchecked_ref(),
             true,
         );
-        on_pointer_down.forget();
-    }
-
-    // Handle iframe focus loss
-    let handler_clone = handler.clone();
-    let containers_clone = containers.clone();
-
-    let on_focus_out = Closure::wrap(Box::new(move |ev: web_sys::Event| {
-        let Some(window) = web_sys::window() else { return };
-        let Some(document) = window.document() else { return };
-
-        // When an iframe is focused, the window receives a blur event.
-        // Check if the newly focused element (via document.activeElement) is inside any container.
-        if let Some(active) = document.active_element() {
-            let active_node: &web_sys::Node = active.as_ref();
-            let is_inside = containers_clone.iter().any(|c| c.contains(Some(active_node)));
-            if !is_inside {
-                handler_clone(ev);
-            }
-        }
-    }) as Box<dyn Fn(web_sys::Event)>);
-
-    if let Some(window) = web_sys::window() {
         let _ = window.add_event_listener_with_callback(
             "blur",
             on_focus_out.as_ref().unchecked_ref(),
         );
-        on_focus_out.forget();
+
+        let window = SendWrapper::new(window);
+        let on_pointer_down = SendWrapper::new(on_pointer_down);
+        let on_focus_out = SendWrapper::new(on_focus_out);
+        on_cleanup(move || {
+            let _ = window.remove_event_listener_with_callback_and_bool(
+                "pointerdown",
+                on_pointer_down.as_ref().unchecked_ref(),
+                true,
+            );
+            let _ = window.remove_event_listener_with_callback(
+                "blur",
+                on_focus_out.as_ref().unchecked_ref(),
+            );
+        });
     }
 }

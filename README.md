@@ -142,6 +142,3 @@ Native form submission support (hidden inputs, form data, `name`/`value` props) 
 
 When externally controlled, `Controllable::set()` fires `on_change` but does not write internally (the parent owns the signal). If the parent ignores the callback, the UI stays in sync with the parent's signal. This is the correct controlled-component contract but is currently undocumented in the code.
 
-### Event listener cleanup
-
-`use_event_listener` and `use_outside_click` do not clean up their event listeners on component unmount. This should use Leptos's `on_cleanup` to remove listeners when the owning scope is disposed.

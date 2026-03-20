@@ -1,3 +1,5 @@
+use leptos::prelude::on_cleanup;
+use send_wrapper::SendWrapper;
 use wasm_bindgen::prelude::*;
 
 pub struct ElementSize {
@@ -27,5 +29,10 @@ pub fn observe_element_size(
         .expect("ResizeObserver should be available");
     observer.observe(element);
 
-    cb.forget();
+    let observer = SendWrapper::new(observer);
+    let cb = SendWrapper::new(cb);
+    on_cleanup(move || {
+        observer.disconnect();
+        drop(cb);
+    });
 }
