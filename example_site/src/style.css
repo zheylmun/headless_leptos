@@ -744,6 +744,19 @@ body {
     font-size: 0.75rem;
 }
 
+.example-preview .combobox-wrapper label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    color: var(--bp-fg);
+}
+
+.example-preview .combobox-wrapper [data-disabled] .combobox-input-row {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
 /* RadioGroup */
 .example-preview [role="radiogroup"] {
     display: flex;
