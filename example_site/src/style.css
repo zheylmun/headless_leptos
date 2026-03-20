@@ -407,6 +407,19 @@ body {
     line-height: 1;
 }
 
+.example-preview [role="checkbox"][aria-checked="mixed"] {
+    background: var(--bp-fg);
+    border-color: var(--bp-fg);
+}
+
+.example-preview [role="checkbox"][aria-checked="mixed"]::after {
+    content: "\2014";
+    color: var(--bp-bg);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
 /* Switch */
 .example-preview [role="switch"] {
     appearance: none;
