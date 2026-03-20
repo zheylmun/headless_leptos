@@ -29,6 +29,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
     let active_option_idx = RwSignal::new(Option::<usize>::None);
     let option_count = RwSignal::new(0usize);
     let option_labels: RwSignal<Vec<String>> = RwSignal::new(Vec::new());
+    let disabled_options: RwSignal<Vec<bool>> = RwSignal::new(Vec::new());
     let query = RwSignal::new(String::new());
 
     let visible_indices = Memo::new(move |_| {
@@ -70,12 +71,17 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
         if state.get().is_closed() {
             option_count.set(0);
             option_labels.set(Vec::new());
+            disabled_options.set(Vec::new());
             registered_values.set(Vec::new());
         }
     });
 
     let on_confirm = Callback::new(move |(): ()| {
         if let Some(idx) = active_option_idx.get() {
+            let is_disabled = disabled_options.with(|d| d.get(idx).copied().unwrap_or(false));
+            if is_disabled {
+                return;
+            }
             registered_values.with(|vals| {
                 if let Some(val) = vals.get(idx) {
                     selection.set(Some(val.clone()));
@@ -106,6 +112,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
         active_option_idx,
         option_count,
         option_labels,
+        disabled_options,
         visible_indices,
         query,
         disabled,
@@ -211,15 +218,15 @@ pub fn ComboboxInput(
                 if ctx.state.get().is_closed() {
                     ctx.state.set(OpenClosedState::Open);
                 }
-                let visible = ctx.visible_indices.get();
-                if !visible.is_empty() {
+                let navigable = navigable_indices(&ctx);
+                if !navigable.is_empty() {
                     let current_pos = ctx
                         .active_option_idx
                         .get()
-                        .and_then(|idx| visible.iter().position(|&i| i == idx));
+                        .and_then(|idx| navigable.iter().position(|&i| i == idx));
                     let next = match current_pos {
-                        Some(pos) => visible[(pos + 1) % visible.len()],
-                        None => visible[0],
+                        Some(pos) => navigable[(pos + 1) % navigable.len()],
+                        None => navigable[0],
                     };
                     ctx.active_option_idx.set(Some(next));
                 }
@@ -229,23 +236,23 @@ pub fn ComboboxInput(
                 if ctx.state.get().is_closed() {
                     ctx.state.set(OpenClosedState::Open);
                 }
-                let visible = ctx.visible_indices.get();
-                if !visible.is_empty() {
+                let navigable = navigable_indices(&ctx);
+                if !navigable.is_empty() {
                     let current_pos = ctx
                         .active_option_idx
                         .get()
-                        .and_then(|idx| visible.iter().position(|&i| i == idx));
+                        .and_then(|idx| navigable.iter().position(|&i| i == idx));
                     let prev = match current_pos {
-                        Some(pos) if pos > 0 => visible[pos - 1],
-                        Some(_) | None => *visible.last().unwrap(),
+                        Some(pos) if pos > 0 => navigable[pos - 1],
+                        Some(_) | None => *navigable.last().unwrap(),
                     };
                     ctx.active_option_idx.set(Some(prev));
                 }
             }
             Some(Key::Home) => {
                 ev.prevent_default();
-                let visible = ctx.visible_indices.get();
-                ctx.active_option_idx.set(visible.first().copied());
+                let navigable = navigable_indices(&ctx);
+                ctx.active_option_idx.set(navigable.first().copied());
             }
             _ => {}
         }
@@ -358,6 +365,7 @@ pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + std::fmt::Display + '
         }).unwrap_or(0);
         ctx.option_count.update(|c| *c += 1);
         ctx.option_labels.update(|labels| labels.push(label));
+        ctx.disabled_options.update(|d| d.push(disabled));
         idx
     };
 
@@ -389,4 +397,16 @@ pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + std::fmt::Display + '
             {children()}
         </div>
     }
+}
+
+/// Returns visible indices that are not disabled — the set of options
+/// reachable by keyboard navigation.
+fn navigable_indices(ctx: &ComboboxContext) -> Vec<usize> {
+    let visible = ctx.visible_indices.get();
+    ctx.disabled_options.with(|disabled| {
+        visible
+            .into_iter()
+            .filter(|&i| !disabled.get(i).copied().unwrap_or(false))
+            .collect()
+    })
 }

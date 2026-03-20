@@ -13,6 +13,7 @@ pub(crate) struct ComboboxContext {
     pub active_option_idx: RwSignal<Option<usize>>,
     pub option_count: RwSignal<usize>,
     pub option_labels: RwSignal<Vec<String>>,
+    pub disabled_options: RwSignal<Vec<bool>>,
     pub visible_indices: Memo<Vec<usize>>,
     pub query: RwSignal<String>,
     pub disabled: bool,
