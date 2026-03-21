@@ -123,19 +123,23 @@ body {
 
 .nav-group-title {
     display: block;
-    padding: 4px 8px;
-    font-size: 0.68rem;
-    font-weight: 600;
+    padding: 6px 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     color: var(--text-muted);
-    margin-bottom: 2px;
+    opacity: 0.6;
+    margin-bottom: 4px;
+    cursor: default;
+    user-select: none;
 }
 
 .sidebar a {
     display: block;
     padding: 4px 12px;
     border-radius: var(--radius-sm);
+    font-weight: 500;
     color: var(--text-muted);
     text-decoration: none;
     font-size: 0.85rem;
@@ -150,7 +154,7 @@ body {
 .sidebar a[aria-current="page"] {
     color: var(--accent);
     background: var(--accent-bg);
-    font-weight: 500;
+    font-weight: 600;
 }
 
 /* ── Page Content ── */
