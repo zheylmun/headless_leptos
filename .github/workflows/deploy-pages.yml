@@ -1,0 +1,40 @@
+name: Deploy Example Site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: trunk-rs/trunk-action@v1
+
+      - name: Build example site
+        run: trunk build --release --public-url /headless_leptos/
+        working-directory: example_site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: example_site/dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
