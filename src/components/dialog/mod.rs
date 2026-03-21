@@ -22,6 +22,7 @@ type Guards = (
     Option<InertGuard>,
 );
 
+#[allow(clippy::too_many_lines)]
 #[component]
 pub fn Dialog(
     #[prop(into)] open: Signal<bool>,
@@ -70,18 +71,7 @@ pub fn Dialog(
             Some(Key::Tab) => {
                 ev.prevent_default();
                 if let Some(container) = dialog_ref.get() {
-                    let container_el: &web_sys::Element = container.as_ref();
-                    if ev.shift_key() {
-                        let result = focus_in(container_el, FocusDirection::Previous);
-                        if matches!(result, FocusResult::Underflow | FocusResult::Error) {
-                            focus_in(container_el, FocusDirection::Last);
-                        }
-                    } else {
-                        let result = focus_in(container_el, FocusDirection::Next);
-                        if matches!(result, FocusResult::Overflow | FocusResult::Error) {
-                            focus_in(container_el, FocusDirection::First);
-                        }
-                    }
+                    trap_focus(container.as_ref(), ev.shift_key());
                 }
             }
             _ => {}
@@ -228,5 +218,19 @@ pub fn DialogBackdrop(
         >
             {children.map(|c| c())}
         </div>
+    }
+}
+
+fn trap_focus(container: &web_sys::Element, reverse: bool) {
+    if reverse {
+        let result = focus_in(container, FocusDirection::Previous);
+        if matches!(result, FocusResult::Underflow | FocusResult::Error) {
+            focus_in(container, FocusDirection::Last);
+        }
+    } else {
+        let result = focus_in(container, FocusDirection::Next);
+        if matches!(result, FocusResult::Overflow | FocusResult::Error) {
+            focus_in(container, FocusDirection::First);
+        }
     }
 }

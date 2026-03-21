@@ -87,4 +87,21 @@ impl MenuContext {
                 .find(|&i| !disabled.get(i).copied().unwrap_or(false))
         })
     }
+
+    /// Returns the index of the first enabled item whose label starts with `query`.
+    pub fn find_by_prefix(&self, query: &str) -> Option<usize> {
+        let query = query.to_lowercase();
+        self.item_labels.with(|labels| {
+            self.disabled_items.with(|disabled| {
+                labels
+                    .iter()
+                    .enumerate()
+                    .find(|(i, label)| {
+                        !disabled.get(*i).copied().unwrap_or(false)
+                            && label.to_lowercase().starts_with(&query)
+                    })
+                    .map(|(i, _)| i)
+            })
+        })
+    }
 }
