@@ -5,10 +5,20 @@ use leptos_router::path;
 use crate::layout::Layout;
 use crate::pages::*;
 
+fn base_path() -> String {
+    web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.query_selector("base[href]").ok()?)
+        .and_then(|el| el.get_attribute("href"))
+        .map(|href| href.trim_end_matches('/').to_string())
+        .unwrap_or_default()
+}
+
 #[component]
 pub fn App() -> impl IntoView {
+    let base = base_path();
     view! {
-        <Router>
+        <Router base=base>
             <Routes fallback=|| view! { <p>"Page not found"</p> }>
                 <ParentRoute path=path!("") view=Layout>
                     <Route path=path!("") view=HomePage />
