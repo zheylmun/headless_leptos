@@ -118,9 +118,4 @@ Multi-part components (e.g. `Listbox` + `ListboxButton` + `ListboxOptions` + `Li
 
 For dynamic cases, use explicit `index` props to ensure correct ordering.
 
-## Future Work
-
-### Form integration
-
-Native form submission support (hidden inputs, form data, `name`/`value` props) is not yet implemented for Checkbox, Switch, RadioGroup, Listbox, or Combobox.
 

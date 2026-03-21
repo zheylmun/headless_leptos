@@ -19,6 +19,8 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional)] default_value: Option<T>,
     #[prop(optional)] on_change: Option<Callback<Option<T>>>,
     #[prop(optional, into)] disabled: Signal<bool>,
+    /// When provided, renders a hidden input for native form submission.
+    #[prop(optional)] name: Option<String>,
     children: Children,
 ) -> impl IntoView {
     type ClickClosure = Rc<RefCell<Option<Closure<dyn Fn(web_sys::Event)>>>>;
@@ -66,6 +68,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
 
     let selection = Controllable::new(value, default_value, on_change);
     let registered_values: RwSignal<Vec<T>> = RwSignal::new(Vec::new());
+    let form_values: RwSignal<Vec<String>> = RwSignal::new(Vec::new());
 
     // Clear option registrations when the dropdown closes so they
     // re-register fresh on next open (ComboboxOptions is conditionally
@@ -76,6 +79,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
             option_labels.set(Vec::new());
             disabled_options.set(Vec::new());
             registered_values.set(Vec::new());
+            form_values.set(Vec::new());
         }
     });
 
@@ -126,6 +130,7 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
     let sel_ctx = ComboboxSelectionContext {
         selection,
         registered_values,
+        form_values,
     };
     provide_context(sel_ctx);
 
@@ -185,6 +190,17 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
         *click_closure.borrow_mut() = Some(new_closure);
     });
 
+    let selected_form_value = Memo::new(move |_| {
+        selection.with(|sel| {
+            sel.as_ref().and_then(|selected| {
+                registered_values.with(|vals| {
+                    let idx = vals.iter().position(|v| v == selected)?;
+                    form_values.with(|fv| fv.get(idx).cloned())
+                })
+            })
+        })
+    });
+
     view! {
         <div
             node_ref=container_ref
@@ -193,6 +209,13 @@ pub fn Combobox<T: Clone + PartialEq + Send + Sync + 'static>(
             attr:data-disabled=move || disabled.get().then_some("")
         >
             {children()}
+            {name.map(|name| view! {
+                <input
+                    type="hidden"
+                    name=name
+                    value=move || selected_form_value.get().unwrap_or_default()
+                />
+            })}
         </div>
     }
 }
@@ -367,6 +390,8 @@ pub fn ComboboxOptions(
 pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + std::fmt::Display + 'static>(
     value: T,
     #[prop(optional)] disabled: bool,
+    /// String value submitted in forms when this option is selected.
+    #[prop(optional)] form_value: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let ctx = expect_component_context::<ComboboxContext>("ComboboxOption", "Combobox");
@@ -384,6 +409,9 @@ pub fn ComboboxOption<T: Clone + PartialEq + Send + Sync + std::fmt::Display + '
         ctx.option_count.update(|c| *c += 1);
         ctx.option_labels.update(|labels| labels.push(label));
         ctx.disabled_options.update(|d| d.push(disabled));
+        sel_ctx
+            .form_values
+            .update(|fv| fv.push(form_value.unwrap_or_default()));
         idx
     };
 

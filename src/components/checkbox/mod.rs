@@ -35,6 +35,8 @@ pub fn Checkbox(
     #[prop(optional)] on_change: Option<Callback<bool>>,
     #[prop(optional)] disabled: bool,
     #[prop(optional)] indeterminate: bool,
+    /// When provided, renders a hidden input for native form submission.
+    #[prop(optional)] name: Option<String>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let controllable = Controllable::new(checked, default_checked, on_change);
@@ -84,6 +86,13 @@ pub fn Checkbox(
             attr:data-disabled=disabled.then_some("")
         >
             {children.map(|c| c())}
+            {name.map(|name| view! {
+                <input
+                    type="hidden"
+                    name=name
+                    value=move || if controllable.get() { "on" } else { "" }
+                />
+            })}
         </div>
     }
 }

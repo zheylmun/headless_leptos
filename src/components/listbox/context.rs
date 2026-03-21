@@ -19,4 +19,5 @@ pub(crate) struct ListboxContext {
 pub(crate) struct ListboxSelectionContext<T: Send + Sync + 'static> {
     pub selection: Controllable<Option<T>>,
     pub registered_values: RwSignal<Vec<T>>,
+    pub form_values: RwSignal<Vec<String>>,
 }

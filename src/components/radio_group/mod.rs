@@ -15,10 +15,13 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional)] default_value: Option<T>,
     #[prop(optional)] on_change: Option<Callback<Option<T>>>,
     #[prop(optional, into)] disabled: Signal<bool>,
+    /// When provided, renders a hidden input for native form submission.
+    #[prop(optional)] name: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let selection = Controllable::new(value, default_value, on_change);
     let registered_values: RwSignal<Vec<T>> = RwSignal::new(Vec::new());
+    let form_values: RwSignal<Vec<String>> = RwSignal::new(Vec::new());
 
     let option_count = RwSignal::new(0usize);
     let active_idx = RwSignal::new(0usize);
@@ -48,6 +51,7 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
     let sel_ctx = RadioGroupSelectionContext {
         selection,
         registered_values,
+        form_values,
     };
     provide_context(sel_ctx);
 
@@ -84,6 +88,18 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
         }
     };
 
+    // Derive the form value of the currently selected option
+    let selected_form_value = Memo::new(move |_| {
+        selection.with(|sel| {
+            sel.as_ref().and_then(|selected| {
+                registered_values.with(|vals| {
+                    let idx = vals.iter().position(|v| v == selected)?;
+                    form_values.with(|fv| fv.get(idx).cloned())
+                })
+            })
+        })
+    });
+
     view! {
         <div
             id=id
@@ -94,6 +110,13 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
             attr:data-disabled=move || disabled.get().then_some("")
         >
             {children()}
+            {name.map(|name| view! {
+                <input
+                    type="hidden"
+                    name=name
+                    value=move || selected_form_value.get().unwrap_or_default()
+                />
+            })}
         </div>
     }
 }
@@ -102,6 +125,8 @@ pub fn RadioGroup<T: Clone + PartialEq + Send + Sync + 'static>(
 pub fn RadioGroupOption<T: Clone + PartialEq + Send + Sync + 'static>(
     value: T,
     #[prop(optional)] disabled: bool,
+    /// String value submitted in forms when this option is selected.
+    #[prop(optional)] form_value: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let ctx = expect_component_context::<RadioGroupContext>("RadioGroupOption", "RadioGroup");
@@ -117,6 +142,9 @@ pub fn RadioGroupOption<T: Clone + PartialEq + Send + Sync + 'static>(
         ctx.option_count.try_update(|count| {
             *count += 1;
         });
+        sel_ctx
+            .form_values
+            .update(|fv| fv.push(form_value.unwrap_or_default()));
         idx
     };
 

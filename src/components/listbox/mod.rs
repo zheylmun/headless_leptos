@@ -19,6 +19,8 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
     #[prop(optional)] default_value: Option<T>,
     #[prop(optional)] on_change: Option<Callback<Option<T>>>,
     #[prop(optional, into)] disabled: Signal<bool>,
+    /// When provided, renders a hidden input for native form submission.
+    #[prop(optional)] name: Option<String>,
     children: Children,
 ) -> impl IntoView {
     type ClickClosure = Rc<RefCell<Option<Closure<dyn Fn(web_sys::Event)>>>>;
@@ -36,6 +38,7 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
 
     let selection = Controllable::new(value, default_value, on_change);
     let registered_values: RwSignal<Vec<T>> = RwSignal::new(Vec::new());
+    let form_values: RwSignal<Vec<String>> = RwSignal::new(Vec::new());
 
     let on_confirm = Callback::new(move |(): ()| {
         if let Some(idx) = active_option_idx.get() {
@@ -68,6 +71,7 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
     let sel_ctx = ListboxSelectionContext {
         selection,
         registered_values,
+        form_values,
     };
     provide_context(sel_ctx);
 
@@ -127,6 +131,17 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
         *click_closure.borrow_mut() = Some(new_closure);
     });
 
+    let selected_form_value = Memo::new(move |_| {
+        selection.with(|sel| {
+            sel.as_ref().and_then(|selected| {
+                registered_values.with(|vals| {
+                    let idx = vals.iter().position(|v| v == selected)?;
+                    form_values.with(|fv| fv.get(idx).cloned())
+                })
+            })
+        })
+    });
+
     view! {
         <div
             node_ref=container_ref
@@ -135,6 +150,13 @@ pub fn Listbox<T: Clone + PartialEq + Send + Sync + 'static>(
             attr:data-disabled=move || disabled.get().then_some("")
         >
             {children()}
+            {name.map(|name| view! {
+                <input
+                    type="hidden"
+                    name=name
+                    value=move || selected_form_value.get().unwrap_or_default()
+                />
+            })}
         </div>
     }
 }
@@ -323,6 +345,8 @@ pub fn ListboxOptions(
 pub fn ListboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
     value: T,
     #[prop(optional)] disabled: bool,
+    /// String value submitted in forms when this option is selected.
+    #[prop(optional)] form_value: Option<String>,
     children: Children,
 ) -> impl IntoView {
     let ctx = expect_component_context::<ListboxContext>("ListboxOption", "Listbox");
@@ -337,6 +361,9 @@ pub fn ListboxOption<T: Clone + PartialEq + Send + Sync + 'static>(
             idx
         }).unwrap_or(0);
         ctx.option_count.update(|c| *c += 1);
+        sel_ctx
+            .form_values
+            .update(|fv| fv.push(form_value.unwrap_or_default()));
         idx
     };
 
