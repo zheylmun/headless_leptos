@@ -453,6 +453,13 @@ body {
     line-height: 1;
 }
 
+.example-preview [role="checkbox"][data-disabled],
+.example-preview [role="checkbox"][aria-disabled="true"] {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
 .example-preview .checkbox-field {
     display: flex;
     align-items: flex-start;
