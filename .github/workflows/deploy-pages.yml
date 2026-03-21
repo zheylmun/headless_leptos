@@ -31,6 +31,9 @@ jobs:
         run: trunk build --release --public-url /headless_leptos/
         working-directory: example_site
 
+      - name: Add SPA fallback for client-side routing
+        run: cp example_site/dist/index.html example_site/dist/404.html
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: example_site/dist
