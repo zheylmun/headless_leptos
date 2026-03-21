@@ -25,7 +25,7 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - uses: trunk-rs/trunk-action@v1
+      - uses: jetli/trunk-action@v0.5.1
 
       - name: Build example site
         run: trunk build --release --public-url /headless_leptos/
