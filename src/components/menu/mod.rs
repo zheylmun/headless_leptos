@@ -1,10 +1,7 @@
 mod context;
 
-use std::cell::RefCell;
-use std::rc::Rc;
 use leptos::prelude::*;
-use send_wrapper::SendWrapper;
-use wasm_bindgen::prelude::*;
+use crate::primitives::click_outside::use_click_outside;
 use crate::primitives::id::generate_id;
 use crate::primitives::keyboard::Key;
 use crate::primitives::context::expect_component_context;
@@ -17,8 +14,6 @@ use context::MenuContext;
 pub fn Menu(
     children: Children,
 ) -> impl IntoView {
-    type ClickClosure = Rc<RefCell<Option<Closure<dyn Fn(web_sys::Event)>>>>;
-
     let state = RwSignal::new(OpenClosedState::Closed);
     let button_id = StoredValue::new(generate_id("menu-button"));
     let items_id = StoredValue::new(generate_id("menu-items"));
@@ -47,59 +42,9 @@ pub fn Menu(
 
     let container_ref = NodeRef::<leptos::html::Div>::new();
 
-    // Close menu on click outside
-    let click_closure: ClickClosure =
-        Rc::new(RefCell::new(None));
-    let cleanup_ref = SendWrapper::new(click_closure.clone());
-    on_cleanup(move || {
-        if let Some(closure) = cleanup_ref.borrow_mut().take()
-            && let Some(window) = web_sys::window()
-        {
-            let _ = window.remove_event_listener_with_callback_and_bool(
-                "pointerdown",
-                closure.as_ref().unchecked_ref(),
-                true,
-            );
-        }
-    });
-
-    Effect::new(move |_: Option<()>| {
-        // Remove previous listener
-        if let Some(closure) = click_closure.borrow_mut().take()
-            && let Some(window) = web_sys::window()
-        {
-            let _ = window.remove_event_listener_with_callback_and_bool(
-                "pointerdown",
-                closure.as_ref().unchecked_ref(),
-                true,
-            );
-        }
-
-        if state.get().is_closed() {
-            return;
-        }
-
-        let container = container_ref.get();
-        let new_closure = Closure::wrap(Box::new(move |ev: web_sys::Event| {
-            let Some(target) = ev.target() else { return };
-            let Ok(target) = target.dyn_into::<web_sys::Node>() else { return };
-            if let Some(ref el) = container
-                && !el.contains(Some(&target))
-            {
-                state.set(OpenClosedState::Closed);
-                active_item_idx.set(None);
-            }
-        }) as Box<dyn Fn(web_sys::Event)>);
-
-        if let Some(window) = web_sys::window() {
-            let _ = window.add_event_listener_with_callback_and_bool(
-                "pointerdown",
-                new_closure.as_ref().unchecked_ref(),
-                true,
-            );
-        }
-
-        *click_closure.borrow_mut() = Some(new_closure);
+    use_click_outside(state, container_ref, move || {
+        state.set(OpenClosedState::Closed);
+        active_item_idx.set(None);
     });
 
     view! {
@@ -228,28 +173,12 @@ pub fn MenuItems(
                 ctx.active_item_idx.set(None);
             }
             None => {
-                // Printable character — typeahead search
                 let key = ev.key();
                 if key.chars().count() == 1 {
                     typeahead_buffer.update(|buf| buf.push_str(&key));
-                    let query = typeahead_buffer.get().to_lowercase();
-                    let matched = ctx.item_labels.with(|labels| {
-                        ctx.disabled_items.with(|disabled| {
-                            labels
-                                .iter()
-                                .enumerate()
-                                .find(|(i, label)| {
-                                    !disabled.get(*i).copied().unwrap_or(false)
-                                        && label.to_lowercase().starts_with(&query)
-                                })
-                                .map(|(i, _)| i)
-                        })
-                    });
-                    if let Some(idx) = matched {
+                    if let Some(idx) = ctx.find_by_prefix(&typeahead_buffer.get()) {
                         ctx.active_item_idx.set(Some(idx));
                     }
-
-                    // Schedule buffer clear after 350ms of inactivity
                     set_timeout(
                         move || typeahead_buffer.set(String::new()),
                         std::time::Duration::from_millis(350),

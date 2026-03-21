@@ -1,4 +1,5 @@
 pub mod aria;
+pub mod click_outside;
 pub mod context;
 pub mod controllable;
 pub mod data_attrs;
