@@ -51,7 +51,6 @@ const NAV_GROUPS: &[NavGroup] = &[
 pub fn Sidebar() -> impl IntoView {
     view! {
         <nav class="sidebar">
-            <A href="" attr:class="sidebar-brand">"Headless Leptos"</A>
             {NAV_GROUPS
                 .iter()
                 .map(|group| {
