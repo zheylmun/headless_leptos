@@ -17,6 +17,7 @@ view! {
 pub fn HomePage() -> impl IntoView {
     view! {
         <div class="page">
+            <img src="/logo.svg" alt="Headless Leptos logo" class="home-logo" />
             <h1>"Headless Leptos"</h1>
             <p class="page-description">
                 "Headless, accessible UI components for Leptos 0.8. "

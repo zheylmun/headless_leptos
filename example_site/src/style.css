@@ -175,6 +175,12 @@ body {
 }
 
 /* ── Home Page ── */
+.home-logo {
+    width: 96px;
+    height: 96px;
+    margin-bottom: 8px;
+}
+
 .home-section {
     margin-bottom: 40px;
 }
